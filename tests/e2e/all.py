@@ -1,4 +1,4 @@
-import os, re, sys, subprocess, json
+import os, re, sys, subprocess, json, calendar
 from datetime import date, timedelta
 from playwright.sync_api import sync_playwright, expect
 
@@ -179,7 +179,7 @@ with sync_playwright() as pw:
         m.get_by_label("Giờ bắt đầu").fill("19:30")
         m.get_by_label("Giờ kết thúc").fill("21:00")
         m.get_by_role("button", name=re.compile("^(OK|Đồng ý)$")).click()
-        p.locator(".ant-list-item", has_text="Buổi bù").get_by_role("button", name="Điểm danh").click()
+        p.locator(".ant-list-item", has_text="Buổi bù").filter(has_text="TEST Lớp Starters").get_by_role("button", name="Điểm danh").click()
         row = p.locator(".ant-list-item", has_text="TEST Nguyễn Bảo An")
         expect(row.get_by_text("Không đến")).to_be_visible(timeout=10000)
         assert row.get_by_text("Có mặt", exact=True).count() == 0 and row.get_by_text("Vắng", exact=True).count() == 0
@@ -234,7 +234,7 @@ with sync_playwright() as pw:
         m.get_by_label("Giờ bắt đầu").fill("19:30")
         m.get_by_label("Giờ kết thúc").fill("21:00")
         m.get_by_role("button", name=re.compile("^(OK|Đồng ý)$")).click()
-        p.locator(".ant-list-item", has_text="Buổi bù").get_by_role("button", name="Điểm danh").click()
+        p.locator(".ant-list-item", has_text="Buổi bù").filter(has_text="TEST Lớp Starters").get_by_role("button", name="Điểm danh").click()
         p.locator(".ant-list-item", has_text="TEST Nguyễn Bảo An").get_by_text("Học bù", exact=True).click()
         p.wait_for_timeout(1500)
         p.get_by_role("button", name="← Quay lại").click()
@@ -256,9 +256,11 @@ with sync_playwright() as pw:
         p.locator(".ant-modal").get_by_role("button", name="Lưu").click()
         p.wait_for_timeout(2500)
         expect(p.get_by_text("Còn phải thu")).to_be_visible()
-        expect(p.locator(".ant-descriptions")).to_contain_text("1.000.000 đ")
+        # trang chi tiết tính theo cả gói (grill 2026-12-02): còn phải thu = học phí gói − 2 triệu đã thu
+        so = lambda nhan: int(re.sub(r"\D", "", p.locator(".ant-descriptions-item", has_text=nhan).locator(".ant-descriptions-item-content").inner_text()))
+        assert so("Đã thu") == 2_000_000 and so("Còn phải thu") == so("Học phí gói") - 2_000_000, (so("Học phí gói"), so("Còn phải thu"))
         p.screenshot(path=os.path.join(OUT, "a-chi-tiet.png"), full_page=True)
-    buoc("thu tiền gói 3 tháng 2 triệu → còn phải thu tháng 11 là 1.000.000", b_thu_tien)
+    buoc("thu tiền gói 3 tháng 2 triệu → còn phải thu = học phí cả gói − 2 triệu", b_thu_tien)
 
     def b_link_zalo():
         # đang ở trang chi tiết TEST Nguyễn Bảo An sau bước thu tiền
@@ -287,7 +289,9 @@ with sync_playwright() as pw:
     def b_hoc_phi():
         nav("Học phí")
         p.wait_for_timeout(2500)
-        expect(p.locator("button", has_text="TEST Nguyễn Bảo An")).to_contain_text("1.000.000 đ")
+        # lớp TEST học cả 7 ngày, đơn giá 100k: còn phải thu tháng này = số ngày trong tháng × 100k − 2 triệu
+        ngay_thang = calendar.monthrange(HN.year, HN.month)[1]
+        expect(p.locator("button", has_text="TEST Nguyễn Bảo An")).to_contain_text(f"{ngay_thang * 100_000 - 2_000_000:,} đ".replace(",", "."))
         expect(p.locator("[data-dung-luong-anh]")).to_contain_text("MB / 1 GB")  # hàm dung_luong_anh() chạy được
         p.screenshot(path=os.path.join(OUT, "a-hoc-phi.png"), full_page=True)
         # bộ lọc báo gia hạn: TEST An có gói 3 tháng từ tháng này nên không nằm trong danh sách

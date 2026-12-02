@@ -293,7 +293,7 @@ if anh:
     c2 = urllib.request.urlopen(urllib.request.Request(f"{U}/storage/v1/object/authenticated/anh/{anh[0]['duong_dan']}", headers={"apikey": S, "Authorization": "Bearer " + S})).status
     ok("trợ giảng không xoá được file ảnh trong Storage", c2 == 200)
 
-_, bu = SV("GET", f"/rest/v1/buoi_hoc?select=id&loai=eq.bu&ngay=eq.{HN}")
+_, bu = SV("GET", f"/rest/v1/buoi_hoc?select=id,lop!inner(ten)&loai=eq.bu&ngay=eq.{HN}&lop.ten=like.TEST*")  # bỏ buổi bù thật cùng ngày
 ok("buổi bù riêng: chọn Không đến thì không còn dòng điểm danh nào", bool(bu) and SV("GET", f"/rest/v1/diem_danh?select=hoc_sinh_id&buoi_id=eq.{bu[0]['id']}")[1] == [])
 
 # --- phiếu đánh giá qua ghi_danh (anon gọi qua hàm; giữ 1 phiếu/em/tháng kể cả khi học nhiều lớp) ---
