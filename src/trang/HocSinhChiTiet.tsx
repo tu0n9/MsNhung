@@ -6,7 +6,7 @@ import { MAU, O_TIEN } from '../giao-dien'
 import { homNay, laQuanLy, lopCuaHs, giaGhiDanh, q, sb, taiTongSticker, useMotLan, urlAnh, type BuoiHoc, type GhiDanh, type HocSinh, type Lop, type StickerCongTru } from '../supabase'
 import {
   congThang, daDongGoi, demBuoiDuKien, demBuoiDuKienNhieuLop, demChuaBu, duConLaiNhieuLop, noThucCuaGoi, tenGoi, thangHetGoi, tienDuGoiNhieuLop,
-  tinhTienThangNhieuLop, tinhTrangGoiNhieuLop, tinNhanPhuHuynh, tongGoi, tongHopHocSinh, vnd, type BuoiDacBietLop, type Goi, type PhieuThu, type Thang,
+  tinhTienThangNhieuLop, tinhTrangGoiNhieuLop, tinNhanPhuHuynh, tongGoi, hocPhiTheoGoi, hoanChoDongThua, vnd, type BuoiDacBietLop, type Goi, type PhieuThu, type Thang,
 } from '../hoc-phi'
 import { moTaLich } from '../gio-hoc'
 import { luoiThang, type ONgay, type TrangThaiO } from '../diem-danh-thang'
@@ -98,12 +98,16 @@ export default function HocSinhChiTiet({ hs, lops, ghiDanh, quayLai }: { hs: Hoc
   const trongThang = dd.filter((x) => x.buoi_hoc.ngay.startsWith(thang)).sort((a, b) => a.buoi_hoc.ngay.localeCompare(b.buoi_hoc.ngay))
   const soCoMat = trongThang.filter((x) => x.trang_thai !== 'vang').length
   const chuaBu = demChuaBu(dd.map((x) => ({ trang_thai: x.trang_thai, loai: x.buoi_hoc.loai })))
-  const th = useMemo(() => tongHopHocSinh(goi, phieu, thang), [goi, phieu, thang])
+  const hoanThua = hoanChoDongThua(goi, phieu, daHoan)
+  const hoanDuLopNghi = daHoan - hoanThua
+  const hp = useMemo(() => hocPhiTheoGoi(goi, phieu, thang, hoanThua), [goi, phieu, thang, hoanThua])
+  // chỉ gói đã kết thúc tính tới tháng hiện tại mới sinh tiền dư, tránh cộng gói đang học
+  const duLopNghi = duConLaiNhieuLop(goi, buoiDb as BuoiDacBietLop[], dsLopDu, hoanDuLopNghi, dayjs().format('YYYY-MM'))
   const noTheoGoi = useMemo(() => noThucCuaGoi(goi, phieu), [goi, phieu])
   const dangNo = useMemo(() => goi.filter((g) => (noTheoGoi[g.id] ?? 0) > 0), [goi, noTheoGoi])
   const loaiHs = useMemo(() => phanLoaiHocSinh(hs.id, ghiDanh), [hs.id, ghiDanh])
   const trangThaiCt = thongTinTrangThaiChiTiet(loaiHs, dangNo.length > 0)
-  const tinNhan = tinNhanPhuHuynh(hs.ho_ten, thang, th, soCoMat)
+  const tinNhan = tinNhanPhuHuynh(hs.ho_ten, hp, duLopNghi)
   const tt = tinhTrangGoiNhieuLop(goi, dsLopDangHoc, homNay())
   const ngayNgan = (n?: string) => n ? `${n.slice(8)}/${n.slice(5, 7)}` : ''
 
@@ -142,7 +146,7 @@ export default function HocSinhChiTiet({ hs, lops, ghiDanh, quayLai }: { hs: Hoc
           <Statistic title="Buổi đi học tháng này" value={soCoMat} />
           <Statistic title="Tổng sticker" value={tongSticker} prefix="⭐" />
           <Statistic title="Buổi chưa học bù" value={chuaBu} />
-          {ql && <Statistic title="Cần nộp" value={vnd(Math.max(th.conPhaiThu, 0))} />}
+          {ql && <Statistic title="Cần nộp" value={vnd(hp.conPhaiThu)} />}
         </Space>
       </Card>
 
@@ -173,10 +177,12 @@ export default function HocSinhChiTiet({ hs, lops, ghiDanh, quayLai }: { hs: Hoc
             : `Gói: ${tenGoi(tt.goi)} · còn ${tt.conBuoi} buổi`}
         </div>}
         <Descriptions size="small" column={{ xs: 1, sm: 2 }} items={[
-          { label: 'Học phí tháng này', children: vnd(th.phaiThu) },
-          { label: 'Nợ kỳ trước', children: vnd(th.noKyTruoc) },
-          { label: 'Đã thu', children: vnd(th.daThu) },
-          { label: 'Còn phải thu', children: <b>{vnd(th.conPhaiThu)}</b> },
+          { label: 'Học phí gói', children: vnd(hp.hocPhiGoi) },
+          { label: 'Nợ kỳ trước', children: vnd(hp.noKyTruoc) },
+          { label: 'Đã thu', children: vnd(hp.daThu) },
+          ...(hp.dongThua ? [{ label: 'Đóng thừa gói trước', children: vnd(hp.dongThua) }] : []),
+          { label: 'Còn phải thu', children: <b>{vnd(hp.conPhaiThu)}</b> },
+          ...(duLopNghi ? [{ label: 'Tiền dư lớp nghỉ (trừ vào gói sau)', children: vnd(duLopNghi) }] : []),
         ]} />
         <Space wrap style={{ marginTop: 8 }}>
           <Button onClick={() => navigator.clipboard.writeText(tinNhan).then(() => message.success('Đã sao chép, dán vào Zalo')).catch(() => message.error('Không sao chép được, hãy chép tay'))}>Sao chép tin nhắn</Button>
@@ -195,10 +201,6 @@ export default function HocSinhChiTiet({ hs, lops, ghiDanh, quayLai }: { hs: Hoc
             const { error } = await sb.from('goi_hoc').delete().eq('id', g.id); if (error) message.error(error.message); else tai()
           }}><a style={{ color: 'red' }}>Xoá</a></Popconfirm> },
         ]} />
-        {goi.length > 0 && <div style={{ marginTop: 6, fontSize: 13 }}>
-          {/* chỉ tính tiền dư khả dụng từ các gói đã kết thúc tính tới tháng hiện tại, tránh cộng gói đang học */}
-          Tiền dư còn lại chưa trừ / chưa hoàn: <b>{vnd(duConLaiNhieuLop(goi, buoiDb as BuoiDacBietLop[], dsLopDu, daHoan, dayjs().format('YYYY-MM')))}</b>
-        </div>}
 
         <Table size="small" style={{ marginTop: 12 }} rowKey="id" pagination={false} dataSource={phieu} scroll={{ x: true }}
           title={() => 'Các lần thu'} columns={[
@@ -213,7 +215,7 @@ export default function HocSinhChiTiet({ hs, lops, ghiDanh, quayLai }: { hs: Hoc
       </Card>}
 
       {thuTien && <ThuTien hs={hs} dsLopDangHoc={dsLopDangHoc} dsLopDu={dsLopDu} ngayVaoMin={ngayVaoMin}
-        goi={goi} phieu={phieu} buoiDb={buoiDb} daHoan={daHoan} dong={() => { setThuTien(false); tai() }} />}
+        goi={goi} phieu={phieu} buoiDb={buoiDb} daHoan={hoanDuLopNghi} dong={() => { setThuTien(false); tai() }} />}
     </Space>
   )
 }

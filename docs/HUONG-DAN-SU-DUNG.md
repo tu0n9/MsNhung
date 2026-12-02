@@ -208,11 +208,12 @@ Tiền dư = (số buổi **Lớp nghỉ** − số **buổi phụ** đã dạy 
 
 ### 5.8 Hoàn tiền dư khi em nghỉ hẳn
 
-Em nghỉ hẳn mà còn tiền dư (trang học sinh hiện "Tiền dư còn lại chưa trừ / chưa hoàn"):
+Em nghỉ hẳn mà còn tiền dư (thẻ Học phí trên trang học sinh hiện dòng "Tiền dư lớp nghỉ (trừ vào gói sau)" hoặc "Đóng thừa gói trước"):
 
 - Giáo viên quyết định có hoàn hay không.
 - Hoàn thì vào tab **Chi phí → Thêm khoản chi**, mục **Hoàn học phí**, chọn học sinh, nhập số tiền. Tiền dư còn lại của em giảm
   tương ứng và khoản này tính vào Tổng chi.
+- Một khoản Hoàn học phí trả cho phần đóng thừa trước, còn lại mới trừ vào tiền dư lớp nghỉ. Hoàn đủ thì dòng đó tự ẩn.
 
 ### 5.9 Vào học giữa tháng
 

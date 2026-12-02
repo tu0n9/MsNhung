@@ -390,6 +390,25 @@ Chi tiết kỹ thuật xem [SPEC-hoc-sinh-nhieu-lop.md](../SPEC-hoc-sinh-nhieu-
 - **Đánh giá tháng:** Giữ `unique (thang, hoc_sinh_id)` → mỗi em chỉ gửi tối đa 1 phiếu / tháng bất kể học bao nhiêu lớp; `phieu_danh_gia` và `gui_danh_gia` đọc từ `ghi_danh`.
 - **Tắt đăng nhập & tài khoản phụ huynh:** Khoá `hoat_dong = false` các tài khoản `phu_huynh` cũ, bỏ luồng đăng nhập/tạo/đặt lại mật khẩu phụ huynh và video hướng dẫn phụ huynh; giữ nguyên `ten_phu_huynh`, `sdt_phu_huynh`, `link_zalo` và các nút Zalo/SMS/Sao chép tin nhắn.
 
+### Học phí theo gói ở trang chi tiết học sinh (grill 2026-12-02)
+
+Gói 2–3 tháng bị chia "Còn phải thu" theo từng tháng (tháng 12 chỉ báo phần tháng 12), người vận hành tưởng chỉ cần thu
+một phần. Sửa **chỉ trang chi tiết học sinh và tin nhắn sao chép**; tab Học phí, Excel, chốt sổ vẫn tính theo tháng
+(sổ đã chốt không đổi số).
+
+- **Thẻ Học phí**, tính tới cuối tháng đang xem (chỉ gói đã bắt đầu, phiếu thu tới cuối tháng), luôn hiện:
+  Học phí gói (tiền gói phủ tháng đang xem) · Nợ kỳ trước (nợ các gói bắt đầu trước gói đó) · Đã thu (đã đóng cho gói
+  đó) · **Còn phải thu** = Học phí gói + Nợ kỳ trước − Đã thu − Đóng thừa gói trước, không âm. Bỏ "Học phí tháng này".
+- Hiện khi khác 0: **Đóng thừa gói trước** (gói cũ đóng dư, trừ vào số cần nộp) và **Tiền dư lớp nghỉ** (chỉ để biết,
+  không trừ vào Còn phải thu; vẫn trừ thật qua ô "Trừ tiền dư" khi đóng gói kế). Dòng "Tiền dư còn lại" dưới bảng gói bỏ.
+- Ô "Cần nộp" đầu trang = Còn phải thu.
+- **Tin nhắn**: bỏ "tháng MM/YYYY" ở câu đầu; mỗi gói một dòng `Gói 2 tháng · 12/2026→01/2027: 18 buổi, 3.600.000 đ,
+  đã đóng 0 đ` (gói của tháng đang xem + gói còn nợ, bỏ gói cũ đã đủ); Nợ kỳ trước và Đã thu luôn hiện như trên thẻ;
+  dòng Đóng thừa gói trước khi khác 0; Số cần nộp;
+  dòng "Tiền dư do lớp nghỉ: X đ (sẽ trừ vào gói sau)" khi khác 0. Thay cho dòng "Số buổi đã học trong tháng".
+- **Hoàn tiền**: một khoản chi "Hoàn học phí" gắn học sinh dùng cho cả hai loại dư; trả cho tiền đóng thừa trước (gói cũ
+  trước), phần còn lại mới trừ vào tiền dư lớp nghỉ. Hoàn đủ thì dòng tương ứng tự ẩn.
+
 ## Câu hỏi còn mở
 
 Không còn.

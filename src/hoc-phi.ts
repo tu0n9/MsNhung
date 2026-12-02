@@ -360,15 +360,61 @@ export function moTaGiaThang(
   return min === max ? `${vnd(min)}/buổi` : `${vnd(min)}–${vnd(max)}/buổi`
 }
 
-export function tinNhanPhuHuynh(tenHs: string, thang: Thang, th: TongHopThang, soBuoi: number): string {
-  const [y, m] = thang.split('-')
+export interface DongGoiTin { goi: Goi; buoi: number; tien: number; daDong: number }
+export interface HocPhiTheoGoi {
+  hocPhiGoi: number  // tiền gói phủ tháng đang xem
+  noKyTruoc: number  // còn nợ của các gói bắt đầu trước gói đó
+  daThu: number      // đã đóng cho gói đó
+  dongThua: number   // gói trước đóng dư, trừ vào số cần nộp
+  conPhaiThu: number // = hocPhiGoi + noKyTruoc − daThu − dongThua, không âm
+  dsGoi: DongGoiTin[] // gói của tháng đang xem + gói còn nợ, cho tin nhắn
+}
+
+/**
+ * Trang chi tiết học sinh nhìn theo cả gói chứ không chia tháng: gói 2–3 tháng chia theo tháng làm người vận hành tưởng
+ * chỉ cần thu một phần (grill 2026-12-02). Chỉ tính gói đã bắt đầu và phiếu thu tới cuối `thang` để xem lại tháng cũ
+ * vẫn ra số của lúc ấy. Sổ sách / chốt sổ vẫn dùng `tongHopHocSinh`.
+ */
+export function hocPhiTheoGoi(goi: Goi[], phieu: PhieuThu[], thang: Thang, hoanThua = 0): HocPhiTheoGoi {
+  const cuoiThang = `${congThang(thang, 1)}-01`
+  const ph = phieu.filter((p) => p.ngay_thu < cuoiThang)
+  const daBatDau = goi.filter((g) => thangCua(g.thang_bat_dau) <= thang).sort((a, b) => a.thang_bat_dau.localeCompare(b.thang_bat_dau))
+  const hien = goiCuaThang(daBatDau, thang)
+  const kq: HocPhiTheoGoi = { hocPhiGoi: 0, noKyTruoc: 0, daThu: 0, dongThua: 0, conPhaiThu: 0, dsGoi: [] }
+  for (const g of daBatDau) {
+    // gói phủ tháng là gói mới nhất đã bắt đầu (không chồng gói), nên mọi gói khác đều là gói trước
+    const tien = tongGoi(g)
+    let daDong = daDongGoi(g, ph)
+    // tiền đã hoàn coi như trả lại bớt phần đóng thừa, gói cũ trước
+    const tra = Math.min(hoanThua, Math.max(0, daDong - tien))
+    hoanThua -= tra
+    daDong -= tra
+    const con = tien - daDong
+    if (g === hien) { kq.hocPhiGoi = tien; kq.daThu = daDong }
+    else if (con > 0) kq.noKyTruoc += con
+    else kq.dongThua -= con
+    if (g === hien || con > 0) kq.dsGoi.push({ goi: g, buoi: Object.values(g.buoi_du_kien).reduce((s, x) => s + x, 0), tien, daDong })
+  }
+  kq.conPhaiThu = Math.max(0, kq.hocPhiGoi + kq.noKyTruoc - kq.daThu - kq.dongThua)
+  return kq
+}
+
+/**
+ * Khoản chi "Hoàn học phí" trả cho tiền đóng thừa trước, phần còn lại mới trừ vào tiền dư lớp nghỉ (grill 2026-12-02):
+ * giáo viên chỉ có một thao tác hoàn, không phải phân biệt hai loại dư.
+ */
+export const hoanChoDongThua = (goi: Goi[], phieu: PhieuThu[], daHoan: number) =>
+  Math.min(daHoan, goi.reduce((s, g) => s + Math.max(0, -conNoGoi(g, phieu)), 0))
+
+export function tinNhanPhuHuynh(tenHs: string, hp: HocPhiTheoGoi, duLopNghi: number): string {
   return [
-    `Trung tâm Anh ngữ Ms.Nhung xin thông báo học phí tháng ${m}/${y} của em ${tenHs}:`,
-    `- Số buổi đã học trong tháng: ${soBuoi}`,
-    `- Học phí tháng này: ${vnd(th.phaiThu)}`,
-    `- Nợ cũ: ${vnd(th.noKyTruoc)}`,
-    `- Đã thu: ${vnd(th.daThu)}`,
-    `- Số cần nộp: ${vnd(Math.max(th.conPhaiThu, 0))}`,
+    `Trung tâm Anh ngữ Ms.Nhung xin thông báo học phí của em ${tenHs}:`,
+    ...hp.dsGoi.map((x) => `- Gói ${tenGoi(x.goi)}: ${x.buoi} buổi, ${vnd(x.tien)}, đã đóng ${vnd(x.daDong)}`),
+    `- Nợ kỳ trước: ${vnd(hp.noKyTruoc)}`,
+    `- Đã thu: ${vnd(hp.daThu)}`,
+    ...(hp.dongThua ? [`- Đóng thừa gói trước: ${vnd(hp.dongThua)}`] : []),
+    `- Số cần nộp: ${vnd(hp.conPhaiThu)}`,
+    ...(duLopNghi ? [`- Tiền dư do lớp nghỉ: ${vnd(duLopNghi)} (sẽ trừ vào gói sau)`] : []),
     'Phụ huynh vui lòng hoàn tất học phí. Cảm ơn quý phụ huynh!',
   ].join('\n')
 }
