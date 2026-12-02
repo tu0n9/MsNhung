@@ -123,8 +123,9 @@ Lương ngày đó = 2 ca × 80.000 = **160.000 đ**.
 
 ### 5.1 Nguyên tắc chung
 
-1. **Học sinh đóng theo gói 1, 2 hoặc 3 tháng, đóng trước.** Tiền gói = **số buổi theo lịch** của các tháng trong gói
-   × **đơn giá**.
+1. **Học sinh đóng theo gói 1, 2 hoặc 3 tháng.** Gói 2–3 tháng đóng trước; gói 1 tháng thường **trả sau** (cuối tháng
+   hoặc đầu tháng sau thu tiền tháng đã học, mục 5.4), cũng có thể chọn trả trước. Tiền gói = **số buổi theo lịch**
+   của các tháng trong gói × **đơn giá** (gói trả sau trừ luôn buổi lớp nghỉ chưa bù).
 2. **Nghỉ không trừ tiền.** Em vắng thì đi học bù, buổi bù không tính thêm tiền. Không học bù cũng không trừ tiền.
 3. **Chỉ buổi "Lớp nghỉ"** (trung tâm nghỉ: lễ, Tết, giáo viên nghỉ) mới thành **tiền dư**, trừ vào gói sau.
 4. Gói chia ra **từng tháng**: mỗi tháng có "phải thu" riêng. Tiền đã đóng tự dồn vào tháng đầu trước, đủ rồi mới sang
@@ -156,7 +157,10 @@ Vào học sinh → **Thu tiền**. Có hai kiểu:
 
 - **Đóng gói mới**: tạo gói và (nếu có) ghi lần thu đầu.
   - **Số tháng**: 1, 2 hoặc 3.
-  - **Từ tháng**: app điền sẵn tháng ngay sau gói cũ (em chưa có gói thì là tháng này, hoặc tháng vào học nếu muộn hơn).
+  - Chọn 1 tháng thì có thêm **Trả sau** (mặc định) / **Trả trước**. Trả sau: ô **Tháng đã học**, app điền sẵn tháng
+    ngay sau gói cũ (em chưa có gói thì tháng trước), chỉ chọn được tháng đã hoặc đang học.
+  - **Từ tháng** (trả trước, gói 2–3 tháng): app điền sẵn tháng ngay sau gói cũ (em chưa có gói thì là tháng này, hoặc
+    tháng vào học nếu muộn hơn).
   - **Đơn giá/buổi**: để trống là giá riêng của em, không có thì giá lớp.
   - **Trừ tiền dư**: app tự điền tiền dư còn lại (mục 5.7). Không có tiền dư thì ô bị khoá.
   - **Điều chỉnh**: cộng (số dương) hoặc giảm (số âm), **bắt buộc ghi lý do**.
@@ -166,13 +170,16 @@ Vào học sinh → **Thu tiền**. Có hai kiểu:
 Ô chung: **Số tiền thu lần này** (để 0 nếu chỉ ghi gói, chưa thu), **Ngày thu**, **Hình thức** (tiền mặt / chuyển
 khoản), **Ghi chú**.
 
-### 5.4 Gói 1 tháng, đóng đủ
+### 5.4 Gói 1 tháng trả sau
 
-Minh Anh đóng gói 1 tháng 11/2026, đóng một lần.
+Minh Anh học tháng 11/2026, đầu tháng 12 mới đóng tiền tháng 11. Tháng 11 lớp nghỉ 1 buổi (lễ), không dạy bù.
 
-- Tiền gói = 13 buổi × 120.000 = **1.560.000 đ**.
-- Thu tiền → Đóng gói mới → 1 tháng, từ 11/2026 → Số tiền thu 1.560.000.
-- Tháng 11: Phải thu 1.560.000, Đã thu 1.560.000, Còn phải thu 0 → **Đã đủ**.
+- Thu tiền → Đóng gói mới → 1 tháng → **Trả sau** → Tháng đã học 11/2026 (app điền sẵn).
+- Tiền gói = (13 buổi theo lịch − 1 buổi lớp nghỉ) × 120.000 = **1.440.000 đ**. Gói trả sau trừ thẳng buổi lớp nghỉ
+  nên không sinh tiền dư. Lớp nghỉ đánh dấu sau khi đã tạo gói thì sửa bằng ô Điều chỉnh.
+- Phụ huynh chưa đóng ngay: vẫn tạo gói, để Số tiền thu = 0 (ghi nợ), **trước khi chốt sổ tháng 11** (mục 5.16).
+- Tên gói ghi `1 tháng · 11/2026 (trả sau)`. Trong tháng 12, em hiện nhãn **Trả sau** ở tab Học phí (tiền tháng 12
+  thu sau), không phải "Chưa có gói".
 
 ### 5.5 Gói 3 tháng, đóng nhiều đợt
 
@@ -264,11 +271,16 @@ tháng sau là **−100.000** (số âm = đang có tiền thừa). Khi đóng g
   tin nhắn** (ghi học phí 1 tháng kế tiếp = buổi theo lịch × đơn giá), **Mở Zalo PH** (chat riêng phụ huynh) và
   **Mở nhóm Zalo** (khi em đã có link nhóm).
 - Em đã đóng trước gói sau thì không bị báo.
+- Em **trả sau** không bị báo "sắp hết gói". Hết tháng mà chưa tạo gói cho tháng đó thì em hiện nhãn **Chưa thu tháng
+  MM/YYYY**, tin nhắn ghi học phí tháng đã học (buổi theo lịch trừ lớp nghỉ chưa bù × đơn giá).
 
 ### 5.16 Chốt sổ tháng
 
 - Cuối tháng, tab **Học phí → Chốt sổ tháng**. Điểm danh, phiếu thu, chi phí đến hết tháng đó bị khoá, không ai sửa
   được. App nhắc tải bản sao lưu.
+- Gói học cũng bị khoá theo tháng bắt đầu: chốt tháng 11 rồi thì không tạo được gói trả sau tháng 11 nữa. Khi bấm chốt,
+  app **liệt kê các em đang học chưa có gói tháng đó** để tạo nốt trước (để Số tiền thu = 0 nếu chưa thu). Phiếu thu
+  tháng 12 cho gói tháng 11 vẫn ghi bình thường.
 - Số của tháng đã chốt **không đổi về sau**: phụ huynh trả nợ tháng 11 vào ngày 05/12 thì tháng 11 vẫn ghi còn nợ (đúng
   như lúc chốt). Tháng 12 hiện khoản nợ đó ở Nợ kỳ trước, và tiền trả ngày 05/12 nằm ở Đã thu, Thực thu của tháng 12,
   nên Còn phải thu tháng 12 vẫn đúng.
@@ -276,8 +288,8 @@ tháng sau là **−100.000** (số âm = đang có tiền thừa). Khi đóng g
 
 ### 5.17 Tin nhắn cho phụ huynh
 
-- Trang học sinh → **Sao chép tin nhắn**: học phí tháng, nợ cũ, đã thu, số cần nộp. Dán vào Zalo, hoặc bấm Mở Zalo PH /
-  Mở nhóm Zalo / Gửi SMS.
+- Trang học sinh → **Sao chép tin nhắn**: các tháng của gói, học phí cả gói, nợ cũ, dư cũ / điều chỉnh (nếu có), đã
+  thu, số cần nộp. Thẻ Học phí trên trang hiện đúng các số đó. Dán vào Zalo, hoặc bấm Mở Zalo PH / Mở nhóm Zalo / Gửi SMS.
 - Bộ lọc Sắp hết gói → **Sao chép tin nhắn** nhắc gia hạn.
 
 ## 6. Chi phí

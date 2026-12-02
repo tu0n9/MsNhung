@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react'
 import { App, Avatar, Button, Card, DatePicker, Empty, Input, Segmented, Select, Space, Tag } from 'antd'
 import dayjs from 'dayjs'
 import { taiDuLieuThang, tongCong, type DongHs, type DuLieuThang } from '../du-lieu'
-import { chuaCoGoiThang, demBuoiDuKienNhieuLop, goiCuaThang, moTaGiaThang, tinhTienThangNhieuLop, tinhTrangGoiNhieuLop, tinNhanGiaHan, trangThaiThang, vnd, type Thang } from '../hoc-phi'
+import {
+  buoiTraSauTheoLop, chuaCoGoiThang, demBuoiDuKienNhieuLop, goiCuaThang, moTaGiaThang, tinhTienThangNhieuLop, tinhTrangGoiNhieuLop, tinNhanGiaHan,
+  traSauThang, trangThaiThang, vnd, type BuoiDacBietLop, type Thang,
+} from '../hoc-phi'
 import { giaGhiDanh, homNay, hsDangHoc, q, sb, taiHet, urlAnh, useMotLan, type HocSinh } from '../supabase'
 import HocSinhChiTiet from './HocSinhChiTiet'
 import { CHU_SO, MAU } from '../giao-dien'
@@ -42,13 +45,16 @@ export default function HocPhi() {
   const [xem, setXem] = useState<HocSinh | null>(null)
   const [url, setUrl] = useState<Record<string, string>>({})
   const [dungLuong, setDungLuong] = useState<number>()
+  // buổi lớp nghỉ / buổi phụ: tính số buổi của tháng trả sau chưa thu
+  const [buoiDb, setBuoiDb] = useState<BuoiDacBietLop[]>([])
   useEffect(() => { sb.rpc('dung_luong_anh').then(({ data }) => setDungLuong(data ?? undefined)) }, [])
 
   // daHuy: đổi tháng nhanh thì số của tháng cũ về muộn không được hiện dưới tên tháng mới
   const tai = async (daHuy: (() => boolean) | unknown = () => false) => {
-    const [x, k] = await Promise.all([taiDuLieuThang(thang), q(sb.from('khoa_so').select('khoa_den').single())])
+    const [x, k, b] = await Promise.all([taiDuLieuThang(thang), q(sb.from('khoa_so').select('khoa_den').single()),
+      taiHet((a, c) => sb.from('buoi_hoc').select('ngay, loai, lop_nghi, lop_id').or('lop_nghi.eq.true,loai.eq.phu').order('id').range(a, c))])
     if (typeof daHuy === 'function' && daHuy()) return
-    setD(x); setKhoaDen((k as { khoa_den: string | null }).khoa_den)
+    setD(x); setKhoaDen((k as { khoa_den: string | null }).khoa_den); setBuoiDb(b as BuoiDacBietLop[])
     setUrl(await urlAnh(x.dong.map((r) => r.hs.avatar!).filter(Boolean)))
   }
   const taiLai = () => tai().catch((e) => message.error(e.message))
@@ -78,6 +84,7 @@ export default function HocPhi() {
   const khopBoLoc = (r: DongHs) =>
     (!lopId || r.lopIds.includes(lopId)) && (!timK || khongDau(r.hs.ho_ten).includes(timK) || khongDau(r.hs.ma_hs).includes(timK))
   const chuaGoi = (r: DongHs) => chuaCoGoiThang(r, d.goi, thang)
+  const goiEm = (r: DongHs) => d.goi.filter((g) => g.hoc_sinh_id === r.hs.id)
   const loc1 = (r: DongHs) => (loc === 'tat_ca' || (loc === 'no' ? r.conPhaiThu > 0 : r.conPhaiThu <= 0 && !chuaGoi(r))) && khopBoLoc(r)
 
   const moTaGia = (r: DongHs) =>
@@ -93,17 +100,31 @@ export default function HocPhi() {
     if (!dsLop.length || dsLop.every((x) => x.don_gia === 0)) return []
     const tt = tinhTrangGoiNhieuLop(d.goi.filter((g) => g.hoc_sinh_id === r.hs.id), dsLop, hn)
     if (tt.loai === 'con') return []
-    const soBuoiKe = demBuoiDuKienNhieuLop(dsLop, tt.thangKe, 1)[tt.thangKe]
-    const tienKe = tinhTienThangNhieuLop(dsLop, r.hs.don_gia, tt.thangKe, 1)?.[tt.thangKe]
+    // trả sau: tháng đã học, đã trừ buổi lớp nghỉ chưa bù như lúc tạo gói trả sau
+    const buoiLop = tt.loai === 'chua_thu' ? buoiTraSauTheoLop(dsLop, buoiDb, tt.thangKe) : null
+    const soBuoiKe = buoiLop ? buoiLop.reduce((s, n) => s + n, 0) : demBuoiDuKienNhieuLop(dsLop, tt.thangKe, 1)[tt.thangKe]
+    const tienKe = buoiLop ? buoiLop.reduce((s, n, i) => s + n * dsLop[i].don_gia, 0) : tinhTienThangNhieuLop(dsLop, r.hs.don_gia, tt.thangKe, 1)?.[tt.thangKe]
     return [{ r, tt, tinNhan: tinNhanGiaHan(r.hs.ho_ten, tt, soBuoiKe, r.hs.don_gia, tienKe) }]
   }).sort((a, b) => a.tt.conBuoi - b.tt.conBuoi)
   const ngayKt = (buoiCuoi?: string) => (buoiCuoi ? `${buoiCuoi.slice(8)}/${buoiCuoi.slice(5, 7)}` : 'chưa có lịch')
   const nhanGoi = (tt: (typeof giaHan)[number]['tt']) => tt.loai === 'chua_co' ? 'Chưa có gói'
+    : tt.loai === 'chua_thu' ? `Chưa thu tháng ${tt.thangKe.slice(5)}/${tt.thangKe.slice(0, 4)}`
     : tt.loai === 'het' ? `Hết gói ${ngayKt(tt.buoiCuoi)}` : `Còn ${tt.conBuoi} buổi · hết ${ngayKt(tt.buoiCuoi)}`
 
+  // em đang học lớp có phí từ trước cuối tháng mà chưa có gói phủ tháng: chốt rồi thì không tạo gói tháng này được nữa
+  // (gói trả sau thường tạo sang tháng sau), nên nhắc trước, không chặn (grill 2026-12-02)
+  const cuoiThang = `${dayjs(`${thang}-01`).add(1, 'month').format('YYYY-MM')}-01`
+  const thieuGoi = d.dong.filter((r) => !goiCuaThang(goiEm(r), thang)
+    && r.ghiDanh.some((g) => g.trang_thai === 'dang_hoc' && g.ngay_vao < cuoiThang && giaGhiDanh(r.hs, g) > 0))
   const chot = () => modal.confirm({
     title: `Chốt sổ tháng ${thang.slice(5)}/${thang.slice(0, 4)}?`,
-    content: 'Sau khi chốt, điểm danh, phiếu thu, chi phí đến hết tháng này không sửa được nữa.',
+    content: <>
+      <p>Sau khi chốt, điểm danh, gói học, phiếu thu, chi phí đến hết tháng này không sửa được nữa.</p>
+      {thieuGoi.length > 0 && <div style={{ color: MAU.do }} data-thieu-goi>
+        <b>{thieuGoi.length} em đang học chưa có gói tháng này</b> (em trả sau cần tạo gói trước khi chốt):{' '}
+        {thieuGoi.slice(0, 15).map((r) => r.hs.ho_ten).join(', ')}{thieuGoi.length > 15 ? ` và ${thieuGoi.length - 15} em khác` : ''}
+      </div>}
+    </>,
     onOk: async () => {
       try {
         await q(sb.rpc('chot_so', { thang: `${thang}-01` })); taiLai()
@@ -195,7 +216,8 @@ export default function HocPhi() {
               </div>
               <div style={{ textAlign: 'right', flexShrink: 0 }}>
                 <b style={{ color: r.conPhaiThu > 0 ? MAU.do : chuaGoi(r) ? MAU.chuPhu : MAU.tot }}>
-                  {r.conPhaiThu > 0 ? vnd(r.conPhaiThu) : chuaGoi(r) ? 'Chưa có gói' : trangThaiThang(r) === 'dong_truoc' ? 'Đã đủ (đóng trước)' : 'Đã đủ'}
+                  {r.conPhaiThu > 0 ? vnd(r.conPhaiThu) : chuaGoi(r) ? (traSauThang(goiEm(r), thang) ? 'Trả sau' : 'Chưa có gói')
+                    : trangThaiThang(r) === 'dong_truoc' ? 'Đã đủ (đóng trước)' : 'Đã đủ'}
                 </b>
                 {r.conPhaiThu > 0 && <div style={{ fontSize: 12, color: MAU.chuPhu }}>còn nợ</div>}
               </div>

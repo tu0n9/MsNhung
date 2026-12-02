@@ -1,7 +1,7 @@
 // Xuất sổ học phí của một tháng. Cột tính toán là công thức để giáo viên sửa số trong Excel vẫn tự cập nhật.
 import ExcelJS from 'exceljs'
 import type { DuLieuThang } from './du-lieu'
-import { chuaCoGoiThang, goiCuaThang, tenGoi, tongCong } from './hoc-phi'
+import { chuaCoGoiThang, goiCuaThang, tenGoi, tongCong, traSauThang } from './hoc-phi'
 import { TIEU_CHI, tongHop } from './danh-gia'
 
 const TIEN = '#,##0'
@@ -70,6 +70,7 @@ export async function taoWorkbookExcel(d: DuLieuThang): Promise<ExcelJS.Workbook
     const n = i + 2
     const g = goiCuaThang(d.goi.filter((x) => x.hoc_sinh_id === r.hs.id), d.thang)
     const chuaGoi = chuaCoGoiThang(r, d.goi, d.thang)
+    const nhanChuaGoi = traSauThang(d.goi.filter((x) => x.hoc_sinh_id === r.hs.id), d.thang) ? 'Trả sau' : 'Chưa có gói'
     wsHp.addRow({
       stt: i + 1, ma: anToanO(r.hs.ma_hs), ten: anToanO(r.hs.ho_ten), lop: anToanO(r.tenLops),
       ph: anToanO(r.hs.ten_phu_huynh), sdt: anToanO(r.hs.sdt_phu_huynh),
@@ -78,9 +79,9 @@ export async function taoWorkbookExcel(d: DuLieuThang): Promise<ExcelJS.Workbook
       no: r.noKyTruoc, thu: r.daThu,
       con: { formula: `I${n}+J${n}+K${n}-L${n}`, result: r.conPhaiThu },
       tt: chuaGoi
-        ? { formula: `IF(M${n}>0,"Còn nợ",IF(M${n}=0,"Chưa có gói","Đã đủ"))`, result: 'Chưa có gói' }
+        ? { formula: `IF(M${n}>0,"Còn nợ",IF(M${n}=0,"${nhanChuaGoi}","Đã đủ"))`, result: nhanChuaGoi }
         : { formula: `IF(M${n}>0,"Còn nợ","Đã đủ")`, result: r.conPhaiThu > 0 ? 'Còn nợ' : 'Đã đủ' },
-      goi: g ? tenGoi(g) : 'Chưa có gói',
+      goi: g ? tenGoi(g) : nhanChuaGoi,
     })
   })
   const hpCuoi = dsHp.length + 1

@@ -6,7 +6,7 @@ import { MAU, O_TIEN } from '../giao-dien'
 import { homNay, laQuanLy, lopCuaHs, giaGhiDanh, q, sb, taiTongSticker, useMotLan, urlAnh, type BuoiHoc, type GhiDanh, type HocSinh, type Lop, type StickerCongTru } from '../supabase'
 import {
   congThang, daDongGoi, demBuoiDuKien, demBuoiDuKienNhieuLop, demChuaBu, duConLaiNhieuLop, noThucCuaGoi, tenGoi, thangHetGoi, tienDuGoiNhieuLop,
-  tinhTienThangNhieuLop, tinhTrangGoiNhieuLop, tinNhanPhuHuynh, tongGoi, hocPhiTheoGoi, hoanChoDongThua, vnd, type BuoiDacBietLop, type Goi, type PhieuThu, type Thang,
+  tinhTienThangNhieuLop, tinhTrangGoiNhieuLop, tinNhanPhuHuynh, tongGoi, hocPhiTheoGoi, hoanChoDongThua, buoiTraSauTheoLop, vnd, type BuoiDacBietLop, type Goi, type PhieuThu, type Thang,
 } from '../hoc-phi'
 import { moTaLich } from '../gio-hoc'
 import { luoiThang, type ONgay, type TrangThaiO } from '../diem-danh-thang'
@@ -173,12 +173,17 @@ export default function HocSinhChiTiet({ hs, lops, ghiDanh, quayLai }: { hs: Hoc
           onClick={() => setThuTien(true)}>Thu tiền</Button>
       }>
         {gdDangHoc.length > 0 && <div style={{ marginBottom: 8, color: tt.loai === 'con' ? undefined : MAU.do }} data-goi-hien-tai>
-          {!tt.goi ? 'Chưa có gói' : tt.loai === 'het' ? `Gói: ${tenGoi(tt.goi)} · đã hết ngày ${ngayNgan(tt.buoiCuoi)}`
+          {!tt.goi ? 'Chưa có gói' : tt.goi.tra_sau
+            ? `Gói gần nhất: ${tenGoi(tt.goi)}${tt.loai === 'chua_thu' ? ` · chưa thu tháng ${tt.thangKe.slice(5)}/${tt.thangKe.slice(0, 4)}` : ''}`
+            : tt.loai === 'het' ? `Gói: ${tenGoi(tt.goi)} · đã hết ngày ${ngayNgan(tt.buoiCuoi)}`
             : `Gói: ${tenGoi(tt.goi)} · còn ${tt.conBuoi} buổi`}
         </div>}
+        {/* cùng dòng và cùng số với tin nhắn phụ huynh (grill 2026-12-02) */}
         <Descriptions size="small" column={{ xs: 1, sm: 2 }} items={[
-          { label: 'Học phí gói', children: vnd(hp.hocPhiGoi) },
+          { label: 'Học phí', children: vnd(hp.hocPhi) },
           { label: 'Nợ kỳ trước', children: vnd(hp.noKyTruoc) },
+          ...(hp.duTru ? [{ label: 'Dư cũ (lớp nghỉ)', children: vnd(hp.duTru) }] : []),
+          ...(hp.dieuChinh ? [{ label: 'Điều chỉnh', children: vnd(hp.dieuChinh) }] : []),
           { label: 'Đã thu', children: vnd(hp.daThu) },
           ...(hp.dongThua ? [{ label: 'Đóng thừa gói trước', children: vnd(hp.dongThua) }] : []),
           { label: 'Còn phải thu', children: <b>{vnd(hp.conPhaiThu)}</b> },
@@ -282,33 +287,44 @@ function ThuTien({ hs, dsLopDangHoc, dsLopDu, ngayVaoMin, goi, phieu, buoiDb, da
   const noTheoGoi = noThucCuaGoi(goi, phieu)
   const dangNo = goi.filter((g) => (noTheoGoi[g.id] ?? 0) > 0)
   const cuoi = goi[goi.length - 1]
+  const thangNay = dayjs().format('YYYY-MM')
   // chưa có gói nào: lấy tháng muộn hơn giữa tháng vào học và tháng này
-  const thangKe = cuoi ? thangHetGoi(cuoi) : [dayjs(ngayVaoMin).format('YYYY-MM'), dayjs().format('YYYY-MM')].sort()[1]
-  const duConBanDau = duConLaiNhieuLop(goi, buoiDb as BuoiDacBietLop[], dsLopDu, daHoan, thangKe)
-  const buoiBanDau = demBuoiDuKienNhieuLop(dsLopDangHoc, thangKe, 1)
-  const tienThangBanDau = tinhTienThangNhieuLop(dsLopDangHoc, hs.don_gia, thangKe, 1)
+  const thangKe = cuoi ? thangHetGoi(cuoi) : [dayjs(ngayVaoMin).format('YYYY-MM'), thangNay].sort()[1]
+  // trả sau: tháng ngay sau gói cuối, chưa có gói thì tháng trước (không sớm hơn tháng vào học); chỉ tháng đã học
+  const thangTraSau = cuoi ? thangHetGoi(cuoi) : [dayjs(ngayVaoMin).format('YYYY-MM'), congThang(thangNay, -1)].sort()[1]
+  const coTheTraSau = thangTraSau <= thangNay
+  const coGiaRiengLop = dsLopDangHoc.some((x) => x.don_gia !== hs.don_gia)
+
+  /** Buổi và tiền gốc của gói định tạo; trả sau thì trừ lớp nghỉ chưa bù theo từng lớp. */
+  const tinhGoi = (thangBd: Thang, soThang: number, traSau: boolean, coGiaOverride: boolean) => {
+    const soBuoiLop = traSau
+      ? buoiTraSauTheoLop(dsLopDangHoc, buoiDb as BuoiDacBietLop[], thangBd)
+      : dsLopDangHoc.map((x) => Object.values(demBuoiDuKien(x.lich, thangBd, soThang, x.ngay_vao > `${thangBd}-01` ? x.ngay_vao : undefined)).reduce((s, n) => s + n, 0))
+    const buoi = traSau ? { [thangBd]: soBuoiLop.reduce((s, n) => s + n, 0) } : demBuoiDuKienNhieuLop(dsLopDangHoc, thangBd, soThang)
+    const tienThang = coGiaOverride ? null : traSau
+      ? (coGiaRiengLop ? { [thangBd]: dsLopDangHoc.reduce((s, x, i) => s + soBuoiLop[i] * x.don_gia, 0) } : null)
+      : tinhTienThangNhieuLop(dsLopDangHoc, hs.don_gia, thangBd, soThang)
+    return { soBuoiLop, buoi, tienThang }
+  }
+
+  const thangBanDau = coTheTraSau ? thangTraSau : thangKe
+  const duConBanDau = duConLaiNhieuLop(goi, buoiDb as BuoiDacBietLop[], dsLopDu, daHoan, thangBanDau)
+  const banDau = tinhGoi(thangBanDau, 1, coTheTraSau, false)
   const tongBanDau = tongGoi({
-    id: '', hoc_sinh_id: hs.id, thang_bat_dau: `${thangKe}-01`, so_thang: 1, don_gia: hs.don_gia,
-    buoi_du_kien: buoiBanDau, tien_thang: tienThangBanDau, tien_du_tru: 0, dieu_chinh: 0,
+    id: '', hoc_sinh_id: hs.id, thang_bat_dau: `${thangBanDau}-01`, so_thang: 1, don_gia: hs.don_gia,
+    buoi_du_kien: banDau.buoi, tien_thang: banDau.tienThang, tien_du_tru: 0, dieu_chinh: 0,
   })
   const truBanDau = Math.max(0, Math.min(duConBanDau, tongBanDau))
 
   const v = Form.useWatch([], form) ?? {}
   const coGiaOverride = typeof v.don_gia === 'number' && !Number.isNaN(v.don_gia)
   const donGia = coGiaOverride ? v.don_gia : hs.don_gia
-  const thangBd: Thang = v.thang?.format?.('YYYY-MM') ?? thangKe
   const soThang = v.so_thang ?? 1
+  const traSau = soThang === 1 && (v.tra_sau ?? coTheTraSau)
+  const thangBd: Thang = v.thang?.format?.('YYYY-MM') ?? thangBanDau
   const duCon = duConLaiNhieuLop(goi, buoiDb as BuoiDacBietLop[], dsLopDu, daHoan, thangBd)
-  const buoi = demBuoiDuKienNhieuLop(dsLopDangHoc, thangBd, soThang)
-  const coGiaRiengLop = dsLopDangHoc.some((x) => x.don_gia !== hs.don_gia)
-  const tienThang = coGiaOverride ? null : tinhTienThangNhieuLop(dsLopDangHoc, hs.don_gia, thangBd, soThang)
-  const chiTietLop = tienThang
-    ? dsLopDangHoc.map((x) => {
-        const tu = x.ngay_vao > `${thangBd}-01` ? x.ngay_vao : undefined
-        const sbLop = Object.values(demBuoiDuKien(x.lich, thangBd, soThang, tu)).reduce((s, n) => s + n, 0)
-        return `${x.ten}: ${sbLop}b × ${vnd(x.don_gia)}`
-      }).join(' + ')
-    : null
+  const { soBuoiLop, buoi, tienThang } = tinhGoi(thangBd, soThang, traSau, coGiaOverride)
+  const chiTietLop = tienThang ? dsLopDangHoc.map((x, i) => `${x.ten}: ${soBuoiLop[i]}b × ${vnd(x.don_gia)}`).join(' + ') : null
   const tongTruocDu = tongGoi({
     id: '', hoc_sinh_id: hs.id, thang_bat_dau: `${thangBd}-01`, so_thang: soThang, don_gia: donGia,
     buoi_du_kien: buoi, tien_thang: tienThang, tien_du_tru: 0, dieu_chinh: v.dieu_chinh ?? 0,
@@ -336,7 +352,7 @@ function ThuTien({ hs, dsLopDangHoc, dsLopDu, ngayVaoMin, goi, phieu, buoiDb, da
       try {
         const g = await q(sb.from('goi_hoc').insert({
           hoc_sinh_id: hs.id, thang_bat_dau: `${thangBd}-01`, so_thang: x.so_thang, don_gia: donGia, buoi_du_kien: buoi,
-          tien_thang: tienThang,
+          tien_thang: tienThang, tra_sau: traSau,
           lop_gia: dsLopDangHoc.map((l) => ({ lop_id: l.lop_id, ngay_vao: l.ngay_vao, don_gia: coGiaOverride ? donGia : l.don_gia })),
           tien_du_tru: x.tien_du_tru ?? 0, dieu_chinh: x.dieu_chinh ?? 0, ly_do_dieu_chinh: x.ly_do || null,
         }).select().single()) as Goi
@@ -360,8 +376,13 @@ function ThuTien({ hs, dsLopDangHoc, dsLopDu, ngayVaoMin, goi, phieu, buoiDb, da
   return (
     <Modal open title={`Thu tiền: ${hs.ho_ten}`} onCancel={dong} onOk={() => luu()} okText="Lưu" confirmLoading={dangLuu}>
       <Form form={form} layout="vertical" initialValues={{
-        loai: dangNo.length ? 'no' : 'moi', goi_id: dangNo[0]?.id, so_thang: 1, thang: dayjs(thangKe),
+        loai: dangNo.length ? 'no' : 'moi', goi_id: dangNo[0]?.id, so_thang: 1, tra_sau: coTheTraSau, thang: dayjs(thangBanDau),
         tien_du_tru: truBanDau, ngay_thu: dayjs(), hinh_thuc: 'tien_mat',
+      }} onValuesChange={(doi, tatCa) => {
+        // đổi kiểu gói thì nhảy về tháng mặc định của kiểu đó: trả sau là tháng đã học, trả trước là tháng sau gói cuối
+        if ('so_thang' in doi || 'tra_sau' in doi) {
+          form.setFieldValue('thang', dayjs(tatCa.so_thang === 1 && tatCa.tra_sau && coTheTraSau ? thangTraSau : thangKe))
+        }
       }}>
         <Form.Item name="loai"><Radio.Group optionType="button" options={[
           { value: 'moi', label: 'Đóng gói mới', disabled: !dsLopDangHoc.length },
@@ -371,7 +392,14 @@ function ThuTien({ hs, dsLopDangHoc, dsLopDu, ngayVaoMin, goi, phieu, buoiDb, da
           <Form.Item name="goi_id" label="Gói"><Select options={dangNo.map((g) => ({ value: g.id, label: `${tenGoi(g)} · còn nợ ${vnd(noTheoGoi[g.id] ?? 0)}` }))} /></Form.Item>
         ) : <>
           <Form.Item name="so_thang" label="Số tháng"><Radio.Group optionType="button" options={[1, 2, 3].map((n) => ({ value: n, label: `${n} tháng` }))} /></Form.Item>
-          <Form.Item name="thang" label="Từ tháng"><DatePicker picker="month" format="MM/YYYY" allowClear={false} /></Form.Item>
+          {soThang === 1 && <Form.Item name="tra_sau" extra={traSau ? 'Thu tiền tháng đã học, đã trừ buổi lớp nghỉ chưa bù.' : 'Thu trước tháng sắp học.'}>
+            <Radio.Group optionType="button" options={[{ value: true, label: 'Trả sau' }, { value: false, label: 'Trả trước' }]} />
+          </Form.Item>}
+          <Form.Item name="thang" label={traSau ? 'Tháng đã học' : 'Từ tháng'}
+            rules={[{ validator: (_, d) => traSau && d?.format('YYYY-MM') > thangNay ? Promise.reject(new Error('Trả sau chỉ cho tháng đã hoặc đang học')) : Promise.resolve() }]}>
+            <DatePicker picker="month" format="MM/YYYY" allowClear={false}
+              disabledDate={traSau ? (d) => d.format('YYYY-MM') > thangNay : undefined} />
+          </Form.Item>
           <Form.Item name="don_gia"
             label={coGiaRiengLop ? 'Đơn giá/buổi chung (để trống = tính theo từng lớp)' : `Đơn giá/buổi (mặc định ${vnd(hs.don_gia)})`}
             extra={v.don_gia === 0 && <span style={{ color: MAU.do }}>0 = gói này 0đ. Để trống để dùng giá mặc định.</span>}>
@@ -395,7 +423,7 @@ function ThuTien({ hs, dsLopDangHoc, dsLopDu, ngayVaoMin, goi, phieu, buoiDb, da
             }]}><InputNumber {...tien} min={undefined} /></Form.Item>
           {!!v.dieu_chinh && <Form.Item name="ly_do" label="Lý do điều chỉnh" rules={[{ required: true }]}><Input /></Form.Item>}
           <p>
-            Buổi dự kiến: {Object.entries(buoi).map(([t, n]) => `T${t.slice(5)}: ${n}`).join(', ')}
+            {traSau ? 'Buổi tính tiền' : 'Buổi dự kiến'}: {Object.entries(buoi).map(([t, n]) => `T${t.slice(5)}: ${n}`).join(', ')}
             {chiTietLop && <span style={{ display: 'block', fontSize: 12, color: MAU.chuPhu }}>({chiTietLop})</span>}
             {' → '}<b>Tổng gói: {vnd(tongGoiMoi)}</b>
           </p>

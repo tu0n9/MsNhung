@@ -409,6 +409,29 @@ một phần. Sửa **chỉ trang chi tiết học sinh và tin nhắn sao chép
 - **Hoàn tiền**: một khoản chi "Hoàn học phí" gắn học sinh dùng cho cả hai loại dư; trả cho tiền đóng thừa trước (gói cũ
   trước), phần còn lại mới trừ vào tiền dư lớp nghỉ. Hoàn đủ thì dòng tương ứng tự ẩn.
 
+### Gói 1 tháng trả sau, mẫu tin nhắn theo tháng của gói (grill 2026-12-02, vòng 2)
+
+Thực tế gói 1 tháng thường thu **sau khi học xong** (tháng 12 thu tiền tháng 11), gói 2–3 tháng thu trước.
+
+- **Chọn 1 tháng thì có thêm Trả sau (mặc định) / Trả trước.** Trả sau: nhãn "Tháng đã học", mặc định tháng ngay sau
+  gói cuối (thường là tháng trước), em chưa có gói thì tháng trước (không sớm hơn tháng vào học); chỉ chọn được tháng
+  hiện tại trở về trước. Trả trước: "Từ tháng" như cũ. Gói 2–3 tháng luôn trả trước. Lưu ở cột `goi_hoc.tra_sau`; gói
+  1 tháng cũ tạo sau khi tháng đó đã qua thì coi là trả sau.
+- **Tiền gói trả sau** = (buổi theo lịch − buổi lớp nghỉ chưa có buổi phụ bù) × đơn giá, riêng từng lớp. Gói trả sau
+  **không sinh tiền dư** (đã trừ thẳng). Lớp nghỉ đánh dấu sau khi tạo gói thì sửa bằng ô Điều chỉnh.
+- Tên gói ghi `1 tháng · 11/2026 (trả sau)` ở mọi chỗ.
+- **Chốt sổ** giữ nguyên: học phí tháng 11 thuộc sổ tháng 11, nên phải tạo gói trả sau tháng 11 (thu 0 đ = ghi nợ)
+  trước khi chốt tháng 11; phiếu thu tháng 12 vẫn ghi bình thường. Bấm "Chốt sổ tháng" thì app **cảnh báo** (không chặn)
+  danh sách em đang học lớp có phí mà chưa có gói phủ tháng đó.
+- **Tab Học phí**: em có gói gần nhất là trả sau và tháng đang xem chưa có gói thì nhãn "Trả sau" (xám) thay "Chưa có gói".
+  Em trả sau không vào "Sắp hết gói"; từ tháng sau tháng chưa có gói, hiện "Chưa thu tháng 11/2026" với tin nhắn
+  "Học phí tháng 11/2026: N buổi × đơn giá = X đ" (buổi tính như gói trả sau).
+- **Tin nhắn phụ huynh** (thay mẫu liệt kê gói ở trên): câu đầu liệt kê các tháng của gói đang xem gom theo năm
+  (`học phí tháng 12/2026; 1,2/2027 của em …`), không ghi "N tháng" (chỉ trong tin nhắn; màn hình vẫn ghi). Các dòng:
+  Học phí (gốc = buổi × đơn giá) · Nợ cũ · Dư cũ (lớp nghỉ, tiền dư đã trừ vào gói, khi khác 0) · Điều chỉnh (khi
+  khác 0) · Đã thu · Đóng thừa gói trước (khi khác 0) · Số cần nộp · Tiền dư do lớp nghỉ sẽ trừ vào gói sau (khi khác 0).
+- **Thẻ Học phí** hiện đúng các dòng và số như tin nhắn (Học phí gốc thay cho "Học phí gói").
+
 ## Câu hỏi còn mở
 
 Không còn.

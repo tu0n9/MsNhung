@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   conNoGoi, demBuoiDuKien, demBuoiDuKienNhieuLop, demChuaBu, demNghiPhu, duConLai, duConLaiNhieuLop, goiCuaThang,
-  hoanChoDongThua, hocPhiGocThang, hocPhiTheoGoi, moTaGiaThang, tinNhanPhuHuynh, noThucCuaGoi, tenGoi, tienDuGoiNhieuLop, tinhTienThangNhieuLop, tinhTrangGoi, tinhTrangGoiNhieuLop, tinNhanGiaHan, vnd,
+  buoiTraSauTheoLop, cacThangGoi, hoanChoDongThua, hocPhiGocThang, hocPhiTheoGoi, traSauThang, moTaGiaThang, tinNhanPhuHuynh, noThucCuaGoi, tenGoi, tienDuGoiNhieuLop, tinhTienThangNhieuLop, tinhTrangGoi, tinhTrangGoiNhieuLop, tinNhanGiaHan, vnd,
   type PhieuThu, phaiThuTheoThang, tienDu, tongGoi, tongHopHocSinh,
   trangThaiThang, type BuoiDacBiet, type BuoiDacBietLop, type Goi,
 } from './hoc-phi'
@@ -542,14 +542,30 @@ describe('học phí theo gói ở trang chi tiết (grill 2026-12-02, ví dụ 
 
   it('nợ cũ + gói 2 tháng chưa đóng: cần nộp cả gói, không chia tháng', () => {
     const hp = hocPhiTheoGoi([g12, g11], [thu('g11', 1_000_000, '2026-11-05')], '2026-12')
-    expect(hp).toMatchObject({ hocPhiGoi: 3_600_000, noKyTruoc: 600_000, daThu: 0, dongThua: 0, conPhaiThu: 4_200_000 })
+    expect(hp).toMatchObject({ hocPhi: 3_600_000, noKyTruoc: 600_000, daThu: 0, dongThua: 0, conPhaiThu: 4_200_000 })
     expect(tinNhanPhuHuynh('Hà', hp, 0)).toBe([
-      'Trung tâm Anh ngữ Ms.Nhung xin thông báo học phí của em Hà:',
-      '- Gói 1 tháng · 11/2026: 8 buổi, 1.600.000 đ, đã đóng 1.000.000 đ',
-      '- Gói 2 tháng · 12/2026→01/2027: 18 buổi, 3.600.000 đ, đã đóng 0 đ',
-      '- Nợ kỳ trước: 600.000 đ',
+      'Trung tâm Anh ngữ Ms.Nhung xin thông báo học phí tháng 12/2026; 1/2027 của em Hà:',
+      '- Học phí: 3.600.000 đ',
+      '- Nợ cũ: 600.000 đ',
       '- Đã thu: 0 đ',
       '- Số cần nộp: 4.200.000 đ',
+      'Phụ huynh vui lòng hoàn tất học phí. Cảm ơn quý phụ huynh!',
+    ].join('\n'))
+  })
+
+  it('mẫu Q9: học phí gốc, dư cũ đã trừ vào gói, điều chỉnh; cộng trừ khớp số cần nộp', () => {
+    const g3 = goi({ id: 'g3', thang_bat_dau: '2026-12-01', so_thang: 3, don_gia: 200_000,
+      buoi_du_kien: { '2026-12': 13, '2027-01': 14, '2027-02': 12 }, tien_du_tru: 200_000, dieu_chinh: -150_000 })
+    const hp = hocPhiTheoGoi([g3], [], '2026-12')
+    expect(hp).toMatchObject({ hocPhi: 7_800_000, duTru: 200_000, dieuChinh: -150_000, conPhaiThu: 7_450_000 })
+    expect(tinNhanPhuHuynh('Linh', hp, 0)).toBe([
+      'Trung tâm Anh ngữ Ms.Nhung xin thông báo học phí tháng 12/2026; 1,2/2027 của em Linh:',
+      '- Học phí: 7.800.000 đ',
+      '- Nợ cũ: 0 đ',
+      '- Dư cũ: 200.000 đ (lớp nghỉ)',
+      '- Điều chỉnh: -150.000 đ',
+      '- Đã thu: 0 đ',
+      '- Số cần nộp: 7.450.000 đ',
       'Phụ huynh vui lòng hoàn tất học phí. Cảm ơn quý phụ huynh!',
     ].join('\n'))
   })
@@ -559,18 +575,69 @@ describe('học phí theo gói ở trang chi tiết (grill 2026-12-02, ví dụ 
     expect(hp).toMatchObject({ daThu: 2_000_000, conPhaiThu: 2_200_000 })
   })
 
-  it('gói trước đóng thừa: hiện dòng đóng thừa, bỏ gói đã đủ, ghi tiền dư lớp nghỉ', () => {
+  it('gói trước đóng thừa: hiện dòng đóng thừa, ghi tiền dư lớp nghỉ chưa trừ', () => {
     const hp = hocPhiTheoGoi([g11, g12], [thu('g11', 2_000_000, '2026-11-05')], '2026-12')
     expect(hp).toMatchObject({ noKyTruoc: 0, dongThua: 400_000, conPhaiThu: 3_200_000 })
-    expect(hp.dsGoi.map((x) => x.goi.id)).toEqual(['g12'])
     const tin = tinNhanPhuHuynh('Hà', hp, 200_000)
     expect(tin).toContain('- Đóng thừa gói trước: 400.000 đ\n- Số cần nộp: 3.200.000 đ\n- Tiền dư do lớp nghỉ: 200.000 đ (sẽ trừ vào gói sau)')
   })
 
   it('xem lại tháng cũ: bỏ gói chưa bắt đầu và phiếu thu sau tháng đó', () => {
     const hp = hocPhiTheoGoi([g11, g12], [thu('g11', 1_000_000, '2026-11-05'), thu('g11', 600_000, '2026-12-01')], '2026-11')
-    expect(hp).toMatchObject({ hocPhiGoi: 1_600_000, daThu: 1_000_000, conPhaiThu: 600_000 })
-    expect(hp.dsGoi.map((x) => x.goi.id)).toEqual(['g11'])
+    expect(hp).toMatchObject({ hocPhi: 1_600_000, daThu: 1_000_000, conPhaiThu: 600_000 })
+    expect(hp.goi?.id).toBe('g11')
+  })
+
+  it('tháng không có gói: câu đầu không ghi tháng', () => {
+    expect(tinNhanPhuHuynh('Hà', hocPhiTheoGoi([], [], '2026-12'), 0).split('\n')[0]).toBe('Trung tâm Anh ngữ Ms.Nhung xin thông báo học phí của em Hà:')
+  })
+})
+
+describe('gói 1 tháng trả sau (grill 2026-12-02)', () => {
+  const ts = goi({ id: 'ts', thang_bat_dau: '2026-11-01', don_gia: 100_000, buoi_du_kien: { '2026-11': 12 }, tra_sau: true })
+
+  it('tên gói ghi (trả sau); câu đầu tin nhắn ghi tháng đã học', () => {
+    expect(tenGoi(ts)).toBe('1 tháng · 11/2026 (trả sau)')
+    expect(cacThangGoi(ts)).toBe('11/2026')
+    expect(cacThangGoi(goi({ thang_bat_dau: '2026-11-01', so_thang: 3 }))).toBe('11,12/2026; 1/2027')
+  })
+
+  it('buổi tính tiền: theo lịch trừ lớp nghỉ chưa có buổi phụ bù, riêng từng lớp, từ ngày vào học', () => {
+    // T2 (1) tháng 11/2026: 2,9,16,23,30 = 5 buổi; T4 (3) từ 10/11: 11,18,25 = 3 buổi
+    const ds = [{ lop_id: 'A', lich: [1], ngay_vao: '2026-10-01' }, { lop_id: 'B', lich: [3], ngay_vao: '2026-11-10' }]
+    const buoi: BuoiDacBietLop[] = [
+      { lop_id: 'A', ngay: '2026-11-09', loai: 'lich', lop_nghi: true },
+      { lop_id: 'A', ngay: '2026-11-16', loai: 'lich', lop_nghi: true },
+      { lop_id: 'A', ngay: '2026-11-21', loai: 'phu', lop_nghi: false }, // bù 1 trong 2 buổi nghỉ
+      { lop_id: 'B', ngay: '2026-11-04', loai: 'lich', lop_nghi: true }, // trước ngày vào học: không tính
+      { lop_id: 'A', ngay: '2026-12-07', loai: 'lich', lop_nghi: true }, // tháng khác
+    ]
+    expect(buoiTraSauTheoLop(ds, buoi, '2026-11')).toEqual([4, 3])
+  })
+
+  it('không sinh tiền dư dù có buổi lớp nghỉ', () => {
+    const buoi: BuoiDacBietLop[] = [{ lop_id: 'A', ngay: '2026-11-09', loai: 'lich', lop_nghi: true }]
+    expect(tienDuGoiNhieuLop(ts, buoi, [{ lop_id: 'A', ngay_vao: '2026-10-01' }])).toBe(0)
+    expect(tienDuGoiNhieuLop({ ...ts, tra_sau: false }, buoi, [{ lop_id: 'A', ngay_vao: '2026-10-01' }])).toBe(100_000)
+  })
+
+  it('không báo sắp hết gói; qua hết tháng kế mà chưa có gói thì nhắc chưa thu', () => {
+    const L = [{ lop_id: 'A', lich: [1, 3, 5], ngay_vao: '2026-10-01' }]
+    expect(tinhTrangGoiNhieuLop([ts], L, '2026-12-20')).toMatchObject({ loai: 'con', thangKe: '2026-12' })
+    const tt = tinhTrangGoiNhieuLop([ts], L, '2027-01-03')
+    expect(tt).toMatchObject({ loai: 'chua_thu', thangKe: '2026-12' })
+    expect(tinNhanGiaHan('An', tt, 12, 100_000)).toBe([
+      'Trung tâm Anh ngữ Ms.Nhung xin thông báo học phí tháng 12/2026 của em An.',
+      'Học phí tháng 12/2026: 12 buổi × 100.000 đ = 1.200.000 đ.',
+      'Phụ huynh vui lòng hoàn tất học phí. Cảm ơn quý phụ huynh!',
+    ].join('\n'))
+  })
+
+  it('nhãn Trả sau chỉ khi tháng chưa có gói và gói gần nhất trước đó là trả sau', () => {
+    expect(traSauThang([ts], '2026-12')).toBe(true)
+    expect(traSauThang([ts], '2026-11')).toBe(false) // đã có gói
+    expect(traSauThang([{ ...ts, tra_sau: false }], '2026-12')).toBe(false)
+    expect(traSauThang([], '2026-12')).toBe(false)
   })
 })
 

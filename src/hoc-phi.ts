@@ -19,6 +19,8 @@ export interface Goi {
   lop_gia?: LopGiaGoi[] | null
   tien_du_tru: number
   dieu_chinh: number
+  /** Gói 1 tháng thu sau khi học xong tháng đó; buổi đã trừ lớp nghỉ nên không sinh tiền dư. */
+  tra_sau?: boolean
 }
 
 export interface PhieuThu {
@@ -173,13 +175,30 @@ export function noThucCuaGoi(goi: Goi[], phieu: PhieuThu[]): Record<string, numb
 /** Tháng ngay sau tháng cuối của gói. */
 export const thangHetGoi = (g: Pick<Goi, 'thang_bat_dau' | 'so_thang'>): Thang => congThang(thangCua(g.thang_bat_dau), g.so_thang)
 
-type GoiNgan = Pick<Goi, 'thang_bat_dau' | 'so_thang'>
+type GoiNgan = Pick<Goi, 'thang_bat_dau' | 'so_thang' | 'tra_sau'>
 /** "3 tháng · 04→06/2026"; gói vắt sang năm sau thì ghi đủ năm cả hai đầu. */
 export function tenGoi(g: GoiNgan): string {
   const [y1, m1] = thangCua(g.thang_bat_dau).split('-')
   const [y2, m2] = congThang(thangHetGoi(g), -1).split('-')
   const khoang = g.so_thang === 1 ? `${m1}/${y1}` : y1 === y2 ? `${m1}→${m2}/${y1}` : `${m1}/${y1}→${m2}/${y2}`
-  return `${g.so_thang} tháng · ${khoang}`
+  return `${g.so_thang} tháng · ${khoang}${g.tra_sau ? ' (trả sau)' : ''}`
+}
+
+/** "12/2026; 1,2/2027": các tháng của gói gom theo năm, cho câu đầu tin nhắn (không ghi "N tháng"). */
+export function cacThangGoi(g: GoiNgan): string {
+  const nam = new Map<string, number[]>()
+  for (let i = 0; i < g.so_thang; i++) {
+    const [y, m] = congThang(thangCua(g.thang_bat_dau), i).split('-')
+    nam.set(y, [...(nam.get(y) ?? []), Number(m)])
+  }
+  return [...nam].map(([y, ms]) => `${ms.join(',')}/${y}`).join('; ')
+}
+
+/** Tháng đang xem chưa có gói, và gói gần nhất trước đó là trả sau: tiền tháng này sẽ thu sau, không phải thiếu gói. */
+export function traSauThang(goi: GoiNgan[], thang: Thang): boolean {
+  if (goiCuaThang(goi, thang)) return false
+  const truoc = goi.filter((g) => thangCua(g.thang_bat_dau) < thang).sort((a, b) => a.thang_bat_dau.localeCompare(b.thang_bat_dau)).pop()
+  return !!truoc?.tra_sau
 }
 /** Gói phủ tháng `thang` (trigger goi_khong_chong bảo đảm tối đa một gói). */
 export const goiCuaThang = <G extends GoiNgan>(goi: G[], thang: Thang): G | undefined =>
@@ -189,7 +208,8 @@ export const goiCuaThang = <G extends GoiNgan>(goi: G[], thang: Thang): G | unde
 export const NGUONG_GIA_HAN = 4
 
 export interface TinhTrangGoi<G extends GoiNgan = GoiNgan> {
-  loai: 'con' | 'sap_het' | 'het' | 'chua_co'
+  /** chua_thu: gói gần nhất trả sau, tháng `thangKe` đã học xong mà chưa có gói (chưa thu tiền) */
+  loai: 'con' | 'sap_het' | 'het' | 'chua_co' | 'chua_thu'
   goi?: G
   conBuoi: number
   buoiCuoi?: string // 'YYYY-MM-DD', ngày có lịch cuối cùng của gói
@@ -203,6 +223,7 @@ export interface TinhTrangGoi<G extends GoiNgan = GoiNgan> {
 export function tinhTrangGoi<G extends GoiNgan>(goi: G[], lich: number[], ngayVao: string, homNay: string): TinhTrangGoi<G> {
   const cuoi = [...goi].sort((a, b) => a.thang_bat_dau.localeCompare(b.thang_bat_dau)).pop()
   if (!cuoi) return { loai: 'chua_co', conBuoi: 0, thangKe: [thangCua(ngayVao), thangCua(homNay)].sort()[1] }
+  if (cuoi.tra_sau) return tinhTrangTraSau(cuoi, homNay)
   const den = `${thangHetGoi(cuoi)}-01`
   const tu = [homNay, ngayVao].sort()[1]
   let conBuoi = 0, buoiCuoi: string | undefined
@@ -216,8 +237,33 @@ export function tinhTrangGoi<G extends GoiNgan>(goi: G[], lich: number[], ngayVa
   return { loai, goi: cuoi, conBuoi, buoiCuoi, thangKe: thangHetGoi(cuoi) }
 }
 
+/**
+ * Em trả sau không có "sắp hết gói": tháng đang học thu vào cuối tháng. Chỉ nhắc khi tháng sau gói cuối đã học xong
+ * (đã qua) mà chưa tạo gói (grill 2026-12-02).
+ */
+function tinhTrangTraSau<G extends GoiNgan>(cuoi: G, homNay: string): TinhTrangGoi<G> {
+  const thangKe = thangHetGoi(cuoi)
+  return { loai: thangKe < thangCua(homNay) ? 'chua_thu' : 'con', goi: cuoi, conBuoi: 0, thangKe }
+}
+
 export interface LichLopEm { lop_id?: string; lich: number[]; ngay_vao: string; don_gia?: number }
 export interface BuoiDacBietLop extends BuoiDacBiet { lop_id: string }
+
+/**
+ * Buổi tính tiền của gói trả sau tháng `thang`, theo thứ tự `ds`: buổi theo lịch (từ ngày vào học) trừ buổi lớp nghỉ
+ * chưa có buổi phụ bù, riêng từng lớp. Thu sau thì đã biết lớp nghỉ, trừ luôn thay vì để thành tiền dư (grill 2026-12-02).
+ */
+export function buoiTraSauTheoLop(ds: LichLopEm[], buoi: BuoiDacBietLop[], thang: Thang): number[] {
+  const dau = `${thang}-01`, den = `${congThang(thang, 1)}-01`
+  return ds.map((x) => {
+    const tu = x.ngay_vao > dau ? x.ngay_vao : dau
+    const lich = demBuoiDuKien(x.lich, thang, 1, tu)[thang]
+    const trong = buoi.filter((b) => b.lop_id === x.lop_id && b.ngay >= tu && b.ngay < den)
+    const nghi = trong.filter((b) => b.loai === 'lich' && b.lop_nghi).length
+    const phu = trong.filter((b) => b.loai === 'phu' && !b.lop_nghi).length
+    return Math.max(0, lich - Math.max(0, nghi - phu))
+  })
+}
 
 /** Tổng buổi dự kiến của nhiều lớp: cộng từng lớp (2 lớp cùng thứ vẫn tính 2 buổi), tôn trọng ngày vào học riêng mỗi lớp. */
 export function demBuoiDuKienNhieuLop(ds: LichLopEm[], thangBatDau: Thang, soThang: number): Record<Thang, number> {
@@ -256,6 +302,7 @@ export function tinhTrangGoiNhieuLop<G extends GoiNgan>(goi: G[], ds: LichLopEm[
     const ngayMin = ds.map((x) => x.ngay_vao).sort()[0] ?? homNay
     return { loai: 'chua_co', conBuoi: 0, thangKe: [thangCua(ngayMin), thangCua(homNay)].sort()[1] }
   }
+  if (cuoi.tra_sau) return tinhTrangTraSau(cuoi, homNay)
   let conBuoi = 0, buoiCuoi: string | undefined
   for (const x of ds) {
     const tt = tinhTrangGoi([cuoi], x.lich, x.ngay_vao, homNay)
@@ -273,6 +320,7 @@ export function tinhTrangGoiNhieuLop<G extends GoiNgan>(goi: G[], ds: LichLopEm[
 export function tienDuGoiNhieuLop(
   g: Goi, buoi: BuoiDacBietLop[], ds: LopGiaGoi[],
 ): number {
+  if (g.tra_sau) return 0 // buổi lớp nghỉ đã trừ thẳng lúc tạo gói
   const coGiaTheoLop = g.tien_thang != null
   // Gói mới luôn xét theo ảnh chụp `lop_gia` lúc tạo gói; gói cũ chưa có `lop_gia` lùi về `ds`.
   const dsXet = g.lop_gia ?? ds
@@ -311,6 +359,7 @@ export function demNghiPhu(g: Goi, buoi: BuoiDacBiet[], ngayVao: string) {
   return { nghi: trong.filter((b) => b.loai === 'lich' && b.lop_nghi).length, phu: trong.filter((b) => b.loai === 'phu' && !b.lop_nghi).length }
 }
 export const tienDuGoi = (g: Goi, buoi: BuoiDacBiet[], ngayVao: string) => {
+  if (g.tra_sau) return 0
   const n = demNghiPhu(g, buoi, ngayVao)
   return tienDu(g, n.nghi, n.phu)
 }
@@ -360,14 +409,15 @@ export function moTaGiaThang(
   return min === max ? `${vnd(min)}/buổi` : `${vnd(min)}–${vnd(max)}/buổi`
 }
 
-export interface DongGoiTin { goi: Goi; buoi: number; tien: number; daDong: number }
 export interface HocPhiTheoGoi {
-  hocPhiGoi: number  // tiền gói phủ tháng đang xem
+  goi?: Goi          // gói phủ tháng đang xem
+  hocPhi: number     // học phí gốc của gói đó (buổi × đơn giá), chưa trừ dư / điều chỉnh
+  duTru: number      // tiền dư lớp nghỉ đã trừ vào gói đó
+  dieuChinh: number  // điều chỉnh của gói đó (âm = giảm)
   noKyTruoc: number  // còn nợ của các gói bắt đầu trước gói đó
   daThu: number      // đã đóng cho gói đó
   dongThua: number   // gói trước đóng dư, trừ vào số cần nộp
-  conPhaiThu: number // = hocPhiGoi + noKyTruoc − daThu − dongThua, không âm
-  dsGoi: DongGoiTin[] // gói của tháng đang xem + gói còn nợ, cho tin nhắn
+  conPhaiThu: number // = hocPhi − duTru + dieuChinh + noKyTruoc − daThu − dongThua, không âm
 }
 
 /**
@@ -380,7 +430,7 @@ export function hocPhiTheoGoi(goi: Goi[], phieu: PhieuThu[], thang: Thang, hoanT
   const ph = phieu.filter((p) => p.ngay_thu < cuoiThang)
   const daBatDau = goi.filter((g) => thangCua(g.thang_bat_dau) <= thang).sort((a, b) => a.thang_bat_dau.localeCompare(b.thang_bat_dau))
   const hien = goiCuaThang(daBatDau, thang)
-  const kq: HocPhiTheoGoi = { hocPhiGoi: 0, noKyTruoc: 0, daThu: 0, dongThua: 0, conPhaiThu: 0, dsGoi: [] }
+  const kq: HocPhiTheoGoi = { goi: hien, hocPhi: 0, duTru: 0, dieuChinh: 0, noKyTruoc: 0, daThu: 0, dongThua: 0, conPhaiThu: 0 }
   for (const g of daBatDau) {
     // gói phủ tháng là gói mới nhất đã bắt đầu (không chồng gói), nên mọi gói khác đều là gói trước
     const tien = tongGoi(g)
@@ -390,12 +440,17 @@ export function hocPhiTheoGoi(goi: Goi[], phieu: PhieuThu[], thang: Thang, hoanT
     hoanThua -= tra
     daDong -= tra
     const con = tien - daDong
-    if (g === hien) { kq.hocPhiGoi = tien; kq.daThu = daDong }
+    if (g === hien) {
+      // tongGoi = gốc − dư trừ + điều chỉnh, nên tách ra vẫn cộng trừ khớp
+      kq.hocPhi = tien + g.tien_du_tru - g.dieu_chinh
+      kq.duTru = g.tien_du_tru
+      kq.dieuChinh = g.dieu_chinh
+      kq.daThu = daDong
+    }
     else if (con > 0) kq.noKyTruoc += con
     else kq.dongThua -= con
-    if (g === hien || con > 0) kq.dsGoi.push({ goi: g, buoi: Object.values(g.buoi_du_kien).reduce((s, x) => s + x, 0), tien, daDong })
   }
-  kq.conPhaiThu = Math.max(0, kq.hocPhiGoi + kq.noKyTruoc - kq.daThu - kq.dongThua)
+  kq.conPhaiThu = Math.max(0, kq.hocPhi - kq.duTru + kq.dieuChinh + kq.noKyTruoc - kq.daThu - kq.dongThua)
   return kq
 }
 
@@ -408,9 +463,11 @@ export const hoanChoDongThua = (goi: Goi[], phieu: PhieuThu[], daHoan: number) =
 
 export function tinNhanPhuHuynh(tenHs: string, hp: HocPhiTheoGoi, duLopNghi: number): string {
   return [
-    `Trung tâm Anh ngữ Ms.Nhung xin thông báo học phí của em ${tenHs}:`,
-    ...hp.dsGoi.map((x) => `- Gói ${tenGoi(x.goi)}: ${x.buoi} buổi, ${vnd(x.tien)}, đã đóng ${vnd(x.daDong)}`),
-    `- Nợ kỳ trước: ${vnd(hp.noKyTruoc)}`,
+    `Trung tâm Anh ngữ Ms.Nhung xin thông báo học phí ${hp.goi ? `tháng ${cacThangGoi(hp.goi)} ` : ''}của em ${tenHs}:`,
+    `- Học phí: ${vnd(hp.hocPhi)}`,
+    `- Nợ cũ: ${vnd(hp.noKyTruoc)}`,
+    ...(hp.duTru ? [`- Dư cũ: ${vnd(hp.duTru)} (lớp nghỉ)`] : []),
+    ...(hp.dieuChinh ? [`- Điều chỉnh: ${vnd(hp.dieuChinh)}`] : []),
     `- Đã thu: ${vnd(hp.daThu)}`,
     ...(hp.dongThua ? [`- Đóng thừa gói trước: ${vnd(hp.dongThua)}`] : []),
     `- Số cần nộp: ${vnd(hp.conPhaiThu)}`,
@@ -421,12 +478,16 @@ export function tinNhanPhuHuynh(tenHs: string, hp: HocPhiTheoGoi, duLopNghi: num
 
 const ngayVN = (n: string) => n.split('-').reverse().join('/')
 
-/** Tin nhắn nhắc gia hạn: học phí ghi theo 1 tháng kế tiếp (người dùng chốt 2026-11-16). */
+/**
+ * Tin nhắn nhắc gia hạn: học phí ghi theo 1 tháng kế tiếp (người dùng chốt 2026-11-16). Em trả sau (`chua_thu`) thì là
+ * nhắc thu tháng đã học, `soBuoiKe` tính theo `buoiTraSauTheoLop`.
+ */
 export function tinNhanGiaHan(tenHs: string, tt: TinhTrangGoi, soBuoiKe: number, donGia: number, tongTienKe?: number): string {
   const [y, m] = tt.thangKe.split('-')
   const dau = 'Trung tâm Anh ngữ Ms.Nhung xin thông báo'
   const ngayKt = tt.buoiCuoi ? ` ngày ${ngayVN(tt.buoiCuoi)}` : ''
   const goi = !tt.goi ? `${dau} học phí của em ${tenHs}.`
+    : tt.loai === 'chua_thu' ? `${dau} học phí tháng ${m}/${y} của em ${tenHs}.`
     : tt.loai === 'het' ? `${dau}: gói học của em ${tenHs} (${tenGoi(tt.goi)}) đã kết thúc${ngayKt}.`
     : `${dau}: gói học của em ${tenHs} (${tenGoi(tt.goi)}) còn ${tt.conBuoi} buổi${ngayKt ? `, kết thúc${ngayKt}` : ''}.`
   const dongTien = tongTienKe !== undefined && tongTienKe !== soBuoiKe * donGia
@@ -435,6 +496,7 @@ export function tinNhanGiaHan(tenHs: string, tt: TinhTrangGoi, soBuoiKe: number,
   return [
     goi,
     dongTien,
-    `Phụ huynh vui lòng ${tt.goi ? 'gia hạn' : 'đóng học phí'} để em tiếp tục học. Cảm ơn quý phụ huynh!`,
+    tt.loai === 'chua_thu' ? 'Phụ huynh vui lòng hoàn tất học phí. Cảm ơn quý phụ huynh!'
+      : `Phụ huynh vui lòng ${tt.goi ? 'gia hạn' : 'đóng học phí'} để em tiếp tục học. Cảm ơn quý phụ huynh!`,
   ].join('\n')
 }

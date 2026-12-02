@@ -258,7 +258,7 @@ with sync_playwright() as pw:
         expect(p.get_by_text("Còn phải thu")).to_be_visible()
         # trang chi tiết tính theo cả gói (grill 2026-12-02): còn phải thu = học phí gói − 2 triệu đã thu
         so = lambda nhan: int(re.sub(r"\D", "", p.locator(".ant-descriptions-item", has_text=nhan).locator(".ant-descriptions-item-content").inner_text()))
-        assert so("Đã thu") == 2_000_000 and so("Còn phải thu") == so("Học phí gói") - 2_000_000, (so("Học phí gói"), so("Còn phải thu"))
+        assert so("Đã thu") == 2_000_000 and so("Còn phải thu") == so("Học phí") - 2_000_000, (so("Học phí"), so("Còn phải thu"))
         p.screenshot(path=os.path.join(OUT, "a-chi-tiet.png"), full_page=True)
     buoc("thu tiền gói 3 tháng 2 triệu → còn phải thu = học phí cả gói − 2 triệu", b_thu_tien)
 
