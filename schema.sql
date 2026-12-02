@@ -845,6 +845,7 @@ CREATE TABLE IF NOT EXISTS "public"."goi_hoc" (
     "tao_luc" timestamp with time zone DEFAULT "now"() NOT NULL,
     "tien_thang" "jsonb",
     "lop_gia" "jsonb",
+    "tra_sau" boolean DEFAULT false NOT NULL,
     CONSTRAINT "goi_hoc_don_gia_check" CHECK (("don_gia" >= 0)),
     CONSTRAINT "goi_hoc_so_thang_check" CHECK ((("so_thang" >= 1) AND ("so_thang" <= 3))),
     CONSTRAINT "goi_hoc_thang_bat_dau_check" CHECK ((EXTRACT("day" FROM "thang_bat_dau") = (1)::numeric)),
