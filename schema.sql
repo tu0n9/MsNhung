@@ -566,7 +566,7 @@ begin
   into goc
   from jsonb_object_keys(coalesce(new.buoi_du_kien, '{}'::jsonb)) k;
 
-  tong := goc + coalesce(new.dieu_chinh, 0) - coalesce(new.tien_du_tru, 0);
+  tong := goc + coalesce(new.phi_hoc_lieu, 0) + coalesce(new.dieu_chinh, 0) - coalesce(new.tien_du_tru, 0);
   if tong < 0 then
     raise exception 'Tổng tiền gói học không được âm (% đ)', tong;
   end if;
@@ -846,7 +846,9 @@ CREATE TABLE IF NOT EXISTS "public"."goi_hoc" (
     "tien_thang" "jsonb",
     "lop_gia" "jsonb",
     "tra_sau" boolean DEFAULT false NOT NULL,
+    "phi_hoc_lieu" integer DEFAULT 0 NOT NULL,
     CONSTRAINT "goi_hoc_don_gia_check" CHECK (("don_gia" >= 0)),
+    CONSTRAINT "goi_hoc_phi_hoc_lieu_check" CHECK (("phi_hoc_lieu" >= 0)),
     CONSTRAINT "goi_hoc_so_thang_check" CHECK ((("so_thang" >= 1) AND ("so_thang" <= 3))),
     CONSTRAINT "goi_hoc_thang_bat_dau_check" CHECK ((EXTRACT("day" FROM "thang_bat_dau") = (1)::numeric)),
     CONSTRAINT "goi_hoc_tien_du_tru_check" CHECK (("tien_du_tru" >= 0))
