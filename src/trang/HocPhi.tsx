@@ -85,7 +85,8 @@ export default function HocPhi() {
     (!lopId || r.lopIds.includes(lopId)) && (!timK || khongDau(r.hs.ho_ten).includes(timK) || khongDau(r.hs.ma_hs).includes(timK))
   const chuaGoi = (r: DongHs) => chuaCoGoiThang(r, d.goi, thang)
   const goiEm = (r: DongHs) => d.goi.filter((g) => g.hoc_sinh_id === r.hs.id)
-  const loc1 = (r: DongHs) => (loc === 'tat_ca' || (loc === 'no' ? r.conPhaiThu > 0 : r.conPhaiThu <= 0 && !chuaGoi(r))) && khopBoLoc(r)
+  // từng em nhìn theo cả gói như trang chi tiết; khung tổng phía trên vẫn là sổ tháng (grill 2026-12-16)
+  const loc1 = (r: DongHs) => (loc === 'tat_ca' || (loc === 'no' ? r.noGoi > 0 : r.noGoi <= 0 && !chuaGoi(r))) && khopBoLoc(r)
 
   const moTaGia = (r: DongHs) =>
     moTaGiaThang(r.hs, r.ghiDanh, goiCuaThang(d.goi.filter((x) => x.hoc_sinh_id === r.hs.id), thang))
@@ -172,7 +173,7 @@ export default function HocPhi() {
       </div>
 
       <Segmented value={loc} onChange={(v) => setLoc(v as typeof loc)} options={[
-        { value: 'tat_ca', label: 'Tất cả' }, { value: 'no', label: `Còn nợ ${d.dong.filter((r) => r.conPhaiThu > 0).length}` }, { value: 'du', label: 'Đã đủ' }, { value: 'gia_han', label: `Sắp hết gói ${giaHan.length}` }]} />
+        { value: 'tat_ca', label: 'Tất cả' }, { value: 'no', label: `Còn nợ ${d.dong.filter((r) => r.noGoi > 0).length}` }, { value: 'du', label: 'Đã đủ' }, { value: 'gia_han', label: `Sắp hết gói ${giaHan.length}` }]} />
 
       <Space wrap style={{ width: '100%' }}>
         <Input.Search allowClear placeholder="Tìm tên hoặc mã HS" aria-label="Tìm học sinh" value={tim} onChange={(e) => setTim(e.target.value)} style={{ width: 220 }} />
@@ -211,15 +212,15 @@ export default function HocPhi() {
               <div style={{ flexGrow: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 500 }}>{r.hs.ho_ten} <Tag>{r.hs.ma_hs}</Tag></div>
                 <div style={{ fontSize: 12, color: MAU.chuPhu }}>
-                  {[r.tenLops, moTaGia(r), `${r.soBuoi} buổi`, `học phí ${vnd(r.phaiThu)}`, r.noKyTruoc ? `nợ trước ${vnd(r.noKyTruoc)}` : ''].filter(Boolean).join(' · ')}
+                  {[r.tenLops, moTaGia(r), `đã học ${r.soBuoi} buổi`, `học phí ${vnd(r.phaiThu - r.hocLieu)}`, r.hocLieu ? `học liệu ${vnd(r.hocLieu)}` : '', r.noKyTruoc ? `nợ trước ${vnd(r.noKyTruoc)}` : ''].filter(Boolean).join(' · ')}
                 </div>
               </div>
               <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                <b style={{ color: r.conPhaiThu > 0 ? MAU.do : chuaGoi(r) ? MAU.chuPhu : MAU.tot }}>
-                  {r.conPhaiThu > 0 ? vnd(r.conPhaiThu) : chuaGoi(r) ? (traSauThang(goiEm(r), thang) ? 'Trả sau' : 'Chưa có gói')
+                <b style={{ color: r.noGoi > 0 ? MAU.do : chuaGoi(r) ? MAU.chuPhu : MAU.tot }}>
+                  {r.noGoi > 0 ? vnd(r.noGoi) : chuaGoi(r) ? (traSauThang(goiEm(r), thang) ? 'Trả sau' : 'Chưa có gói')
                     : trangThaiThang(r) === 'dong_truoc' ? 'Đã đủ (đóng trước)' : 'Đã đủ'}
                 </b>
-                {r.conPhaiThu > 0 && <div style={{ fontSize: 12, color: MAU.chuPhu }}>còn nợ</div>}
+                {r.noGoi > 0 && <div style={{ fontSize: 12, color: MAU.chuPhu }}>còn nợ</div>}
               </div>
             </button>
           ))}

@@ -259,6 +259,9 @@ with sync_playwright() as pw:
         # trang chi tiết tính theo cả gói (grill 2026-12-02): còn phải thu = học phí gói − 2 triệu đã thu
         so = lambda nhan: int(re.sub(r"\D", "", p.locator(".ant-descriptions-item", has_text=nhan).locator(".ant-descriptions-item-content").inner_text()))
         assert so("Đã thu") == 2_000_000 and so("Còn phải thu") == so("Học phí") - 2_000_000, (so("Học phí"), so("Còn phải thu"))
+        # gói 3 tháng: thẻ tóm tắt tách dự kiến tháng và dự kiến cả gói (grill 2026-12-16)
+        expect(p.locator(".ant-statistic", has_text="Dự kiến tháng")).to_be_visible()
+        expect(p.locator(".ant-statistic", has_text="Dự kiến gói 3 tháng")).to_be_visible()
         p.screenshot(path=os.path.join(OUT, "a-chi-tiet.png"), full_page=True)
     buoc("thu tiền gói 3 tháng 2 triệu → còn phải thu = học phí cả gói − 2 triệu", b_thu_tien)
 
@@ -289,9 +292,10 @@ with sync_playwright() as pw:
     def b_hoc_phi():
         nav("Học phí")
         p.wait_for_timeout(2500)
-        # lớp TEST học cả 7 ngày, đơn giá 100k: còn phải thu tháng này = số ngày trong tháng × 100k − 2 triệu
-        ngay_thang = calendar.monthrange(HN.year, HN.month)[1]
-        expect(p.locator("button", has_text="TEST Nguyễn Bảo An")).to_contain_text(f"{ngay_thang * 100_000 - 2_000_000:,} đ".replace(",", "."))
+        # lớp TEST học cả 7 ngày, đơn giá 100k, gói 3 tháng từ tháng này: số đỏ là nợ cả gói (grill 2026-12-16)
+        # = số ngày của 3 tháng × 100k − 2 triệu
+        ngay_goi = sum(calendar.monthrange(HN.year + (HN.month - 1 + i) // 12, (HN.month - 1 + i) % 12 + 1)[1] for i in range(3))
+        expect(p.locator("button", has_text="TEST Nguyễn Bảo An")).to_contain_text(f"{ngay_goi * 100_000 - 2_000_000:,} đ".replace(",", "."))
         expect(p.locator("[data-dung-luong-anh]")).to_contain_text("MB / 1 GB")  # hàm dung_luong_anh() chạy được
         p.screenshot(path=os.path.join(OUT, "a-hoc-phi.png"), full_page=True)
         # bộ lọc báo gia hạn: TEST An có gói 3 tháng từ tháng này nên không nằm trong danh sách
@@ -305,8 +309,8 @@ with sync_playwright() as pw:
         dl.value.save_as(f)
         js = ("const E=require('exceljs');const w=new E.Workbook();w.xlsx.readFile(process.argv[1]).then(()=>{"
               "const s=w.getWorksheet('Học phí');let an=null;"
-              "s&&s.eachRow((r,i)=>{if(i>1&&r.getCell('C').value==='TEST Nguyễn Bảo An')an={dg:r.getCell('G').value,goi:r.getCell('O').value};});"
-              "console.log(JSON.stringify({ten:w.worksheets.map(x=>x.name),cotGoi:s&&s.getCell('O1').value,an}))})")
+              "s&&s.eachRow((r,i)=>{if(i>1&&r.getCell('C').value==='TEST Nguyễn Bảo An')an={dg:r.getCell('G').value,goi:r.getCell('S').value};});"
+              "console.log(JSON.stringify({ten:w.worksheets.map(x=>x.name),cotGoi:s&&s.getCell('S1').value,an}))})")
         kq = json.loads(subprocess.run(["node", "-e", js, f], cwd=REPO, capture_output=True, text=True, encoding="utf-8").stdout)
         ten = kq["ten"]
         # trang "Đánh giá" chỉ có khi tháng có phiếu (database dùng chung nên có thể đã có phiếu thật)

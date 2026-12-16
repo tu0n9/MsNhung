@@ -48,12 +48,12 @@ describe('taoWorkbookExcel (theo học sinh)', () => {
         {
           hs: hs1, ghiDanh: gd.slice(0, 2), lopIds: ['la', 'lb'], tenLops: 'Movers 2, Starters 1',
           phaiThu: 1_200_000, noKyTruoc: 0, daThu: 1_000_000, conPhaiThu: 200_000, thucThu: 1_000_000, dongTruoc: 0,
-          soBuoi: 2, dieuChinh: 0,
+          soBuoi: 2, dieuChinh: 0, hocLieu: 0, noGoi: 500_000, duKien: { thang: 8, goi: 24, soThang: 3 },
         },
         {
           hs: hs2, ghiDanh: gd.slice(2), lopIds: ['la'], tenLops: 'Starters 1',
           phaiThu: 480_000, noKyTruoc: 0, daThu: 0, conPhaiThu: 480_000, thucThu: 0, dongTruoc: 0,
-          soBuoi: 0, dieuChinh: 0,
+          soBuoi: 0, dieuChinh: 0, hocLieu: 0, noGoi: 480_000,
         },
       ],
     }
@@ -66,16 +66,21 @@ describe('taoWorkbookExcel (theo học sinh)', () => {
     expect(wsHp.getCell('C2').value).toBe('Nguyễn An')
     expect(wsHp.getCell('D2').value).toBe('Movers 2, Starters 1')
     expect(wsHp.getCell('G2').value).toBe(150_000)
-    expect(wsHp.getCell('M2').value).toEqual({ formula: 'I2+J2+K2-L2', result: 200_000 })
-    expect(wsHp.getCell('N2').value).toEqual({ formula: 'IF(M2>0,"Còn nợ","Đã đủ")', result: 'Còn nợ' })
+    expect(['H1', 'I1', 'J1', 'L1', 'Q1'].map((c) => wsHp.getCell(c).value)).toEqual(['Đã học', 'Dự kiến tháng', 'Dự kiến gói', 'Học liệu', 'Còn nợ cả gói'])
+    expect(['H2', 'I2', 'J2'].map((c) => wsHp.getCell(c).value)).toEqual([2, 8, 24])
+    expect(wsHp.getCell('I3').value).toBe('') // chưa có gói thì trống
+    expect(wsHp.getCell('P2').value).toEqual({ formula: 'K2+L2+M2+N2-O2', result: 200_000 })
+    expect(wsHp.getCell('Q2').value).toBe(500_000)
+    expect(wsHp.getCell('R2').value).toEqual({ formula: 'IF(P2>0,"Còn nợ","Đã đủ")', result: 'Còn nợ' })
+    expect(wb.getWorksheet('Công nợ')!.getCell('E2').value).toBe(500_000) // công nợ theo cả gói
     expect(wsHp.getCell('C3').value).toBe('Trần Bình')
     expect(wsHp.getCell('C4').value).toBe('TỔNG')
-    expect(wsHp.getCell('I4').value).toEqual({ formula: 'SUM(I2:I3)' })
-    expect(wsHp.getCell('M4').value).toEqual({ formula: 'SUM(M2:M3)' })
+    expect(wsHp.getCell('K4').value).toEqual({ formula: 'SUM(K2:K3)' })
+    expect(wsHp.getCell('P4').value).toEqual({ formula: 'SUM(P2:P3)' })
 
     const wsTong = wb.getWorksheet('Tổng hợp')!
-    expect(wsTong.getCell('B2').value).toEqual({ formula: "'Học phí'!I4", result: 1_680_000 })
-    expect(wsTong.getCell('F2').value).toEqual({ formula: "'Học phí'!M4", result: 680_000 })
+    expect(wsTong.getCell('B2').value).toEqual({ formula: "'Học phí'!K4", result: 1_680_000 })
+    expect(wsTong.getCell('G2').value).toEqual({ formula: "'Học phí'!P4", result: 680_000 })
 
     const wsDd = wb.getWorksheet('Điểm danh')!
     expect(wsDd.getCell('A2').value).toBe('Movers 2, Starters 1')
@@ -91,7 +96,7 @@ describe('taoWorkbookExcel (theo học sinh)', () => {
     })
     const wsHp = wb.getWorksheet('Học phí')!
     expect(wsHp.getCell('C2').value).toBe('TỔNG')
-    expect(wsHp.getCell('I2').value).toBe(0)
+    expect(wsHp.getCell('K2').value).toBe(0)
     expect(wb.getWorksheet('Sổ thu')!.getCell('E2').value).toBe(0)
     expect(wb.getWorksheet('Công nợ')!.getCell('E2').value).toBe(0)
     expect(wb.getWorksheet('Trợ giảng')!.getCell('C2').value).toBe(0)
@@ -112,14 +117,33 @@ describe('taoWorkbookExcel (theo học sinh)', () => {
       diemDanh: [], stickerNgoai: [], danhGia: [],
       dong: [{
         hs: mt, ghiDanh: gd, lopIds: ['la', 'lb'], tenLops: 'Movers 2, Starters 1',
-        phaiThu: 7_000_000, noKyTruoc: 0, daThu: 0, conPhaiThu: 7_000_000, thucThu: 0, dongTruoc: 0, soBuoi: 0, dieuChinh: 0,
+        phaiThu: 7_000_000, noKyTruoc: 0, daThu: 0, conPhaiThu: 7_000_000, thucThu: 0, dongTruoc: 0, soBuoi: 0, dieuChinh: 0, hocLieu: 0, noGoi: 0,
       }],
     })
     const wsHp = wb.getWorksheet('Học phí')!
     expect(wsHp.getCell('C2').value).toBe('Minh Trang')
-    expect(wsHp.getCell('I2').value).toBe(7_000_000)
-    expect(wsHp.getCell('J2').value).toBe(0)
-    expect(wb.getWorksheet('Tổng hợp')!.getCell('B2').value).toEqual({ formula: "'Học phí'!I3", result: 7_000_000 })
+    expect(wsHp.getCell('K2').value).toBe(7_000_000)
+    expect(wsHp.getCell('M2').value).toBe(0)
+    expect(wb.getWorksheet('Tổng hợp')!.getCell('B2').value).toEqual({ formula: "'Học phí'!K3", result: 7_000_000 })
+  })
+
+  it('học liệu: cột riêng, học phí không gồm học liệu, Còn nợ cộng cả học liệu, Tổng hợp có cột Học liệu', async () => {
+    const h = hs('h1', 'HS001', 'Lê Học Liệu', 100_000)
+    const gd: GhiDanh[] = [{ id: 'gd1', hoc_sinh_id: 'h1', lop_id: 'la', ngay_vao: '2026-10-01', trang_thai: 'dang_hoc' }]
+    const g: Goi = { id: 'g', hoc_sinh_id: 'h1', thang_bat_dau: '2026-12-01', so_thang: 1, don_gia: 100_000,
+      buoi_du_kien: { '2026-12': 9 }, tien_du_tru: 0, dieu_chinh: 0, phi_hoc_lieu: 150_000 }
+    const wb = await taoWorkbookExcel({
+      thang: '2026-12', lops: [lopA], hocSinh: [h], ghiDanh: gd, goi: [g], phieu: [], chi: [], luongTg: [],
+      diemDanh: [], stickerNgoai: [], danhGia: [],
+      dong: [{ hs: h, ghiDanh: gd, lopIds: ['la'], tenLops: 'Starters 1', phaiThu: 1_050_000, noKyTruoc: 0, daThu: 0,
+        conPhaiThu: 1_050_000, thucThu: 0, dongTruoc: 0, soBuoi: 0, dieuChinh: 0, hocLieu: 150_000, noGoi: 1_050_000 }],
+    })
+    const wsHp = wb.getWorksheet('Học phí')!
+    expect(['K2', 'L2', 'M2'].map((c) => wsHp.getCell(c).value)).toEqual([900_000, 150_000, 0])
+    expect(wsHp.getCell('P2').value).toEqual({ formula: 'K2+L2+M2+N2-O2', result: 1_050_000 })
+    const wsTong = wb.getWorksheet('Tổng hợp')!
+    expect(wsTong.getCell('C1').value).toBe('Học liệu')
+    expect(wsTong.getCell('C2').value).toEqual({ formula: "'Học phí'!L3", result: 150_000 })
   })
 
   it('học sinh đang học có học phí > 0 nhưng chưa đóng gói nào trong tháng hiện "Chưa có gói" thay vì "Đã đủ"', async () => {
@@ -137,32 +161,32 @@ describe('taoWorkbookExcel (theo học sinh)', () => {
       dong: [
         {
           hs: hsChuaGoi, ghiDanh: [gd[0]], lopIds: ['la'], tenLops: 'Starters 1',
-          phaiThu: 0, noKyTruoc: 0, daThu: 0, conPhaiThu: 0, thucThu: 0, dongTruoc: 0, soBuoi: 4, dieuChinh: 0,
+          phaiThu: 0, noKyTruoc: 0, daThu: 0, conPhaiThu: 0, thucThu: 0, dongTruoc: 0, soBuoi: 4, dieuChinh: 0, hocLieu: 0, noGoi: 0,
         },
         {
           hs: hsMienPhi, ghiDanh: [gd[1]], lopIds: ['la'], tenLops: 'Starters 1',
-          phaiThu: 0, noKyTruoc: 0, daThu: 0, conPhaiThu: 0, thucThu: 0, dongTruoc: 0, soBuoi: 4, dieuChinh: 0,
+          phaiThu: 0, noKyTruoc: 0, daThu: 0, conPhaiThu: 0, thucThu: 0, dongTruoc: 0, soBuoi: 4, dieuChinh: 0, hocLieu: 0, noGoi: 0,
         },
         {
           hs: hsDuTruoc, ghiDanh: [gd[2]], lopIds: ['la'], tenLops: 'Starters 1',
-          phaiThu: 0, noKyTruoc: -100_000, daThu: 0, conPhaiThu: -100_000, thucThu: 0, dongTruoc: 0, soBuoi: 0, dieuChinh: 0,
+          phaiThu: 0, noKyTruoc: -100_000, daThu: 0, conPhaiThu: -100_000, thucThu: 0, dongTruoc: 0, soBuoi: 0, dieuChinh: 0, hocLieu: 0, noGoi: 480_000,
         },
       ],
     })
     const wsHp = wb.getWorksheet('Học phí')!
     // dsHp sắp theo tenLops rồi ho_ten: Ngọc Minh Miễn Phí (dòng 2), Nguyễn Chưa Gói (dòng 3), Trần Dư Kỳ Trước (dòng 4)
     expect(wsHp.getCell('C2').value).toBe('Ngọc Minh Miễn Phí')
-    expect(wsHp.getCell('N2').value).toEqual({ formula: 'IF(M2>0,"Còn nợ","Đã đủ")', result: 'Đã đủ' })
+    expect(wsHp.getCell('R2').value).toEqual({ formula: 'IF(P2>0,"Còn nợ","Đã đủ")', result: 'Đã đủ' })
 
     expect(wsHp.getCell('C3').value).toBe('Nguyễn Chưa Gói')
-    expect(wsHp.getCell('O3').value).toBe('Chưa có gói')
-    expect(wsHp.getCell('N3').value).toEqual({
-      formula: 'IF(M3>0,"Còn nợ",IF(M3=0,"Chưa có gói","Đã đủ"))',
+    expect(wsHp.getCell('S3').value).toBe('Chưa có gói')
+    expect(wsHp.getCell('R3').value).toEqual({
+      formula: 'IF(P3>0,"Còn nợ",IF(P3=0,"Chưa có gói","Đã đủ"))',
       result: 'Chưa có gói',
     })
 
     expect(wsHp.getCell('C4').value).toBe('Trần Dư Kỳ Trước')
-    expect(wsHp.getCell('N4').value).toEqual({ formula: 'IF(M4>0,"Còn nợ","Đã đủ")', result: 'Đã đủ' })
+    expect(wsHp.getCell('R4').value).toEqual({ formula: 'IF(P4>0,"Còn nợ","Đã đủ")', result: 'Đã đủ' })
   })
 
   it('cột Đơn giá/buổi (G) trên sheet Học phí giữ đúng g.don_gia của gói tháng đó khi hs.don_gia tăng về sau', async () => {
@@ -177,7 +201,7 @@ describe('taoWorkbookExcel (theo học sinh)', () => {
       goi: [gCu], phieu: [], chi: [], luongTg: [], diemDanh: [], stickerNgoai: [], danhGia: [],
       dong: [{
         hs: hsTangGia, ghiDanh: gd, lopIds: ['la'], tenLops: 'Starters 1',
-        phaiThu: 1_200_000, noKyTruoc: 0, daThu: 1_200_000, conPhaiThu: 0, thucThu: 1_200_000, dongTruoc: 0, soBuoi: 8, dieuChinh: 0,
+        phaiThu: 1_200_000, noKyTruoc: 0, daThu: 1_200_000, conPhaiThu: 0, thucThu: 1_200_000, dongTruoc: 0, soBuoi: 8, dieuChinh: 0, hocLieu: 0, noGoi: 0,
       }],
     })
     const wsHp = wb.getWorksheet('Học phí')!
@@ -207,7 +231,7 @@ describe('taoWorkbookExcel (theo học sinh)', () => {
       // d.dong chỉ chứa học sinh đang học (h1), không chứa h2 và h3 đã ngừng học & không phát sinh tiền
       dong: [{
         hs: hsDang, ghiDanh: [gd[0]], lopIds: ['la'], tenLops: 'Starters 1',
-        phaiThu: 0, noKyTruoc: 0, daThu: 0, conPhaiThu: 0, thucThu: 0, dongTruoc: 0, soBuoi: 26, dieuChinh: 0,
+        phaiThu: 0, noKyTruoc: 0, daThu: 0, conPhaiThu: 0, thucThu: 0, dongTruoc: 0, soBuoi: 26, dieuChinh: 0, hocLieu: 0, noGoi: 0,
       }],
     })
     const wsDd = wb.getWorksheet('Điểm danh')!

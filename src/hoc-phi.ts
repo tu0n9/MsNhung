@@ -21,6 +21,8 @@ export interface Goi {
   dieu_chinh: number
   /** Gói 1 tháng thu sau khi học xong tháng đó; buổi đã trừ lớp nghỉ nên không sinh tiền dư. */
   tra_sau?: boolean
+  /** Phí học liệu, phải thu như học phí, thuộc tháng đầu gói (grill 2026-12-16); gói cũ không có thì là 0. */
+  phi_hoc_lieu?: number
 }
 
 export interface PhieuThu {
@@ -51,11 +53,14 @@ export function demBuoiDuKien(lich: number[], thangBatDau: Thang, soThang: numbe
   return kq
 }
 
-/** Phải thu từng tháng: buổi × đơn giá. Điều chỉnh và tiền dư dồn vào tháng đầu; phần âm tràn sang tháng sau. */
+/**
+ * Phải thu từng tháng: buổi × đơn giá. Học liệu, điều chỉnh và tiền dư dồn vào tháng đầu; phần âm tràn sang tháng sau
+ * (nên điều chỉnh / tiền dư trừ được cả vào học liệu).
+ */
 export function phaiThuTheoThang(g: Goi): Record<Thang, number> {
   const ts = Object.keys(g.buoi_du_kien).sort()
   const kq: Record<Thang, number> = {}
-  let du = g.dieu_chinh - g.tien_du_tru
+  let du = (g.phi_hoc_lieu ?? 0) + g.dieu_chinh - g.tien_du_tru
   ts.forEach((t, i) => {
     const goc = g.tien_thang?.[t] ?? g.buoi_du_kien[t] * g.don_gia
     let v = goc + du
@@ -339,6 +344,17 @@ export function duConLaiNhieuLop(
   return Math.max(0, phatSinh - daTru - daHoan)
 }
 
+/** Phí học liệu thuộc sổ tháng `thang`: của gói bắt đầu tháng đó. */
+export const hocLieuThang = (goi: Goi[], thang: Thang) =>
+  goi.reduce((s, g) => s + (thangCua(g.thang_bat_dau) === thang ? g.phi_hoc_lieu ?? 0 : 0), 0)
+
+/** Buổi dự kiến của gói phủ `thang`: của riêng tháng đó và của cả gói; chưa có gói thì undefined. */
+export function buoiDuKienThang(goi: Goi[], thang: Thang): { thang: number; goi: number; soThang: number } | undefined {
+  const g = goiCuaThang(goi, thang)
+  if (!g) return undefined
+  return { thang: g.buoi_du_kien[thang] ?? 0, goi: Object.values(g.buoi_du_kien).reduce((s, n) => s + n, 0), soThang: g.so_thang }
+}
+
 /** Học phí gốc của tháng (buổi × đơn giá, hoặc tiền đã cộng theo từng lớp), chưa trừ dư / điều chỉnh. */
 export function hocPhiGocThang(goi: Goi[], thang: Thang): number {
   return goi.reduce((s, g) => s + (g.tien_thang?.[thang] ?? (g.buoi_du_kien[thang] ?? 0) * g.don_gia), 0)
@@ -412,12 +428,13 @@ export function moTaGiaThang(
 export interface HocPhiTheoGoi {
   goi?: Goi          // gói phủ tháng đang xem
   hocPhi: number     // học phí gốc của gói đó (buổi × đơn giá), chưa trừ dư / điều chỉnh
+  hocLieu: number    // phí học liệu của gói đó
   duTru: number      // tiền dư lớp nghỉ đã trừ vào gói đó
   dieuChinh: number  // điều chỉnh của gói đó (âm = giảm)
   noKyTruoc: number  // còn nợ của các gói bắt đầu trước gói đó
   daThu: number      // đã đóng cho gói đó
   dongThua: number   // gói trước đóng dư, trừ vào số cần nộp
-  conPhaiThu: number // = hocPhi − duTru + dieuChinh + noKyTruoc − daThu − dongThua, không âm
+  conPhaiThu: number // = hocPhi + hocLieu − duTru + dieuChinh + noKyTruoc − daThu − dongThua, không âm
 }
 
 /**
@@ -430,7 +447,7 @@ export function hocPhiTheoGoi(goi: Goi[], phieu: PhieuThu[], thang: Thang, hoanT
   const ph = phieu.filter((p) => p.ngay_thu < cuoiThang)
   const daBatDau = goi.filter((g) => thangCua(g.thang_bat_dau) <= thang).sort((a, b) => a.thang_bat_dau.localeCompare(b.thang_bat_dau))
   const hien = goiCuaThang(daBatDau, thang)
-  const kq: HocPhiTheoGoi = { goi: hien, hocPhi: 0, duTru: 0, dieuChinh: 0, noKyTruoc: 0, daThu: 0, dongThua: 0, conPhaiThu: 0 }
+  const kq: HocPhiTheoGoi = { goi: hien, hocPhi: 0, hocLieu: 0, duTru: 0, dieuChinh: 0, noKyTruoc: 0, daThu: 0, dongThua: 0, conPhaiThu: 0 }
   for (const g of daBatDau) {
     // gói phủ tháng là gói mới nhất đã bắt đầu (không chồng gói), nên mọi gói khác đều là gói trước
     const tien = tongGoi(g)
@@ -441,8 +458,9 @@ export function hocPhiTheoGoi(goi: Goi[], phieu: PhieuThu[], thang: Thang, hoanT
     daDong -= tra
     const con = tien - daDong
     if (g === hien) {
-      // tongGoi = gốc − dư trừ + điều chỉnh, nên tách ra vẫn cộng trừ khớp
-      kq.hocPhi = tien + g.tien_du_tru - g.dieu_chinh
+      // tongGoi = gốc + học liệu − dư trừ + điều chỉnh, nên tách ra vẫn cộng trừ khớp
+      kq.hocLieu = g.phi_hoc_lieu ?? 0
+      kq.hocPhi = tien + g.tien_du_tru - g.dieu_chinh - kq.hocLieu
       kq.duTru = g.tien_du_tru
       kq.dieuChinh = g.dieu_chinh
       kq.daThu = daDong
@@ -450,7 +468,7 @@ export function hocPhiTheoGoi(goi: Goi[], phieu: PhieuThu[], thang: Thang, hoanT
     else if (con > 0) kq.noKyTruoc += con
     else kq.dongThua -= con
   }
-  kq.conPhaiThu = Math.max(0, kq.hocPhi - kq.duTru + kq.dieuChinh + kq.noKyTruoc - kq.daThu - kq.dongThua)
+  kq.conPhaiThu = Math.max(0, kq.hocPhi + kq.hocLieu - kq.duTru + kq.dieuChinh + kq.noKyTruoc - kq.daThu - kq.dongThua)
   return kq
 }
 
@@ -465,6 +483,7 @@ export function tinNhanPhuHuynh(tenHs: string, hp: HocPhiTheoGoi, duLopNghi: num
   return [
     `Trung tâm Anh ngữ Ms.Nhung xin thông báo học phí ${hp.goi ? `tháng ${cacThangGoi(hp.goi)} ` : ''}của em ${tenHs}:`,
     `- Học phí: ${vnd(hp.hocPhi)}`,
+    ...(hp.hocLieu ? [`- Phí học liệu: ${vnd(hp.hocLieu)}`] : []),
     `- Nợ cũ: ${vnd(hp.noKyTruoc)}`,
     ...(hp.duTru ? [`- Dư cũ: ${vnd(hp.duTru)} (lớp nghỉ)`] : []),
     ...(hp.dieuChinh ? [`- Điều chỉnh: ${vnd(hp.dieuChinh)}`] : []),

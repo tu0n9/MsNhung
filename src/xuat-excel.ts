@@ -56,12 +56,18 @@ export async function taoWorkbookExcel(d: DuLieuThang): Promise<ExcelJS.Workbook
     { header: 'Phụ huynh', key: 'ph', width: 20 },
     { header: 'SĐT', key: 'sdt', width: 13 },
     { header: 'Đơn giá/buổi', key: 'dg', width: 14, tien: true },
-    { header: 'Số buổi', key: 'buoi', width: 8 },
+    // "Đã học" = có mặt + học bù trong tháng; dự kiến lấy từ gói phủ tháng (grill 2026-12-16)
+    { header: 'Đã học', key: 'buoi', width: 8 },
+    { header: 'Dự kiến tháng', key: 'dkt', width: 9 },
+    { header: 'Dự kiến gói', key: 'dkg', width: 9 },
     { header: 'Học phí', key: 'hp', width: 13, tien: true },
+    { header: 'Học liệu', key: 'hl', width: 12, tien: true },
     { header: 'Điều chỉnh', key: 'dc', width: 12, tien: true },
     { header: 'Nợ kỳ trước', key: 'no', width: 13, tien: true },
     { header: 'Đã thu', key: 'thu', width: 13, tien: true },
     { header: 'Còn nợ', key: 'con', width: 13, tien: true },
+    // theo cả gói, cùng số "Cần nộp" trong app; cột Còn nợ bên trái là sổ tháng
+    { header: 'Còn nợ cả gói', key: 'nogoi', width: 14, tien: true },
     { header: 'Trạng thái', key: 'tt', width: 11 },
     { header: 'Gói', key: 'goi', width: 24 },
   ])
@@ -75,19 +81,21 @@ export async function taoWorkbookExcel(d: DuLieuThang): Promise<ExcelJS.Workbook
       stt: i + 1, ma: anToanO(r.hs.ma_hs), ten: anToanO(r.hs.ho_ten), lop: anToanO(r.tenLops),
       ph: anToanO(r.hs.ten_phu_huynh), sdt: anToanO(r.hs.sdt_phu_huynh),
       // Ưu tiên đơn giá đã chốt trên gói của tháng đó để xuất lại tháng cũ không bị nhảy theo đơn giá mới
-      dg: g ? g.don_gia : r.hs.don_gia, buoi: r.soBuoi, hp: r.phaiThu - r.dieuChinh, dc: r.dieuChinh,
+      dg: g ? g.don_gia : r.hs.don_gia, buoi: r.soBuoi, dkt: r.duKien?.thang ?? '', dkg: r.duKien?.goi ?? '',
+      hp: r.phaiThu - r.dieuChinh - r.hocLieu, hl: r.hocLieu, dc: r.dieuChinh,
       no: r.noKyTruoc, thu: r.daThu,
-      con: { formula: `I${n}+J${n}+K${n}-L${n}`, result: r.conPhaiThu },
+      con: { formula: `K${n}+L${n}+M${n}+N${n}-O${n}`, result: r.conPhaiThu },
+      nogoi: r.noGoi,
       tt: chuaGoi
-        ? { formula: `IF(M${n}>0,"Còn nợ",IF(M${n}=0,"${nhanChuaGoi}","Đã đủ"))`, result: nhanChuaGoi }
-        : { formula: `IF(M${n}>0,"Còn nợ","Đã đủ")`, result: r.conPhaiThu > 0 ? 'Còn nợ' : 'Đã đủ' },
+        ? { formula: `IF(P${n}>0,"Còn nợ",IF(P${n}=0,"${nhanChuaGoi}","Đã đủ"))`, result: nhanChuaGoi }
+        : { formula: `IF(P${n}>0,"Còn nợ","Đã đủ")`, result: r.conPhaiThu > 0 ? 'Còn nợ' : 'Đã đủ' },
       goi: g ? tenGoi(g) : nhanChuaGoi,
     })
   })
   const hpCuoi = dsHp.length + 1
   const hpTongDong = hpCuoi + 1
   const rHpTong = wsHp.addRow({ ten: 'TỔNG' })
-  for (const c of ['H', 'I', 'J', 'K', 'L', 'M']) rHpTong.getCell(c).value = tongCot(c, hpCuoi)
+  for (const c of ['H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q']) rHpTong.getCell(c).value = tongCot(c, hpCuoi)
   rHpTong.font = { bold: true }
 
   // ---- Điểm danh ----
@@ -145,9 +153,9 @@ export async function taoWorkbookExcel(d: DuLieuThang): Promise<ExcelJS.Workbook
   // ---- Công nợ ----
   const wsNo = wb.addWorksheet('Công nợ')
   tieuDe(wsNo, [{ header: 'Học sinh', key: 'ten', width: 24 }, { header: 'Các lớp', key: 'lop', width: 20 }, { header: 'Phụ huynh', key: 'ph', width: 20 },
-    { header: 'SĐT', key: 'sdt', width: 13 }, { header: 'Còn nợ', key: 'no', width: 13, tien: true }])
-  const no = d.dong.filter((r) => r.conPhaiThu > 0)
-  no.forEach((r) => wsNo.addRow({ ten: anToanO(r.hs.ho_ten), lop: anToanO(r.tenLops), ph: anToanO(r.hs.ten_phu_huynh), sdt: anToanO(r.hs.sdt_phu_huynh), no: r.conPhaiThu }))
+    { header: 'SĐT', key: 'sdt', width: 13 }, { header: 'Còn nợ cả gói', key: 'no', width: 14, tien: true }])
+  const no = d.dong.filter((r) => r.noGoi > 0)
+  no.forEach((r) => wsNo.addRow({ ten: anToanO(r.hs.ho_ten), lop: anToanO(r.tenLops), ph: anToanO(r.hs.ten_phu_huynh), sdt: anToanO(r.hs.sdt_phu_huynh), no: r.noGoi }))
   const rNo = wsNo.addRow({ ten: 'TỔNG' }); rNo.getCell('no').value = tongCot('E', no.length + 1); rNo.font = { bold: true }
 
   // ---- Trợ giảng ----
@@ -179,16 +187,19 @@ export async function taoWorkbookExcel(d: DuLieuThang): Promise<ExcelJS.Workbook
   // ---- Tổng hợp (tham chiếu công thức từ trang Học phí, Sổ thu, Chi phí) ----
   const t = tongCong(d)
   const tongDc = d.dong.reduce((s, r) => s + r.dieuChinh, 0)
-  tieuDe(tong, [{ header: 'Mục', key: 'lop', width: 24 }, { header: 'Học phí', key: 'hp', width: 14, tien: true }, { header: 'Điều chỉnh', key: 'dc', width: 13, tien: true },
+  const tongHl = d.dong.reduce((s, r) => s + r.hocLieu, 0)
+  tieuDe(tong, [{ header: 'Mục', key: 'lop', width: 24 }, { header: 'Học phí', key: 'hp', width: 14, tien: true },
+    { header: 'Học liệu', key: 'hl', width: 13, tien: true }, { header: 'Điều chỉnh', key: 'dc', width: 13, tien: true },
     { header: 'Nợ kỳ trước', key: 'no', width: 14, tien: true }, { header: 'Đã thu', key: 'thu', width: 14, tien: true }, { header: 'Còn nợ', key: 'con', width: 14, tien: true }])
   const refHp = (c: string, result: number) => ({ formula: `'Học phí'!${c}${hpTongDong}`, result })
   tong.addRow({
     lop: 'Toàn trung tâm',
-    hp: refHp('I', t.phaiThu - tongDc),
-    dc: refHp('J', tongDc),
-    no: refHp('K', t.noKyTruoc),
-    thu: refHp('L', t.daThu),
-    con: refHp('M', t.conPhaiThu),
+    hp: refHp('K', t.phaiThu - tongDc - tongHl),
+    hl: refHp('L', tongHl),
+    dc: refHp('M', tongDc),
+    no: refHp('N', t.noKyTruoc),
+    thu: refHp('O', t.daThu),
+    con: refHp('P', t.conPhaiThu),
   }).font = { bold: true }
   tong.addRow({})
   const rThuc = tong.addRow({ lop: 'Thực thu trong tháng' }); rThuc.getCell('hp').value = { formula: `'Sổ thu'!E${thuCuoi + 1}`, result: t.thucThu }

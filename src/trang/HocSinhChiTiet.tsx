@@ -5,7 +5,7 @@ import { useToi } from '../App'
 import { MAU, O_TIEN } from '../giao-dien'
 import { homNay, laQuanLy, lopCuaHs, giaGhiDanh, q, sb, taiTongSticker, useMotLan, urlAnh, type BuoiHoc, type GhiDanh, type HocSinh, type Lop, type StickerCongTru } from '../supabase'
 import {
-  congThang, daDongGoi, demBuoiDuKien, demBuoiDuKienNhieuLop, demChuaBu, duConLaiNhieuLop, noThucCuaGoi, tenGoi, thangHetGoi, tienDuGoiNhieuLop,
+  buoiDuKienThang, congThang, daDongGoi, demBuoiDuKien, demBuoiDuKienNhieuLop, demChuaBu, duConLaiNhieuLop, noThucCuaGoi, tenGoi, thangHetGoi, tienDuGoiNhieuLop,
   tinhTienThangNhieuLop, tinhTrangGoiNhieuLop, tinNhanPhuHuynh, tongGoi, hocPhiTheoGoi, hoanChoDongThua, buoiTraSauTheoLop, vnd, type BuoiDacBietLop, type Goi, type PhieuThu, type Thang,
 } from '../hoc-phi'
 import { moTaLich } from '../gio-hoc'
@@ -108,6 +108,7 @@ export default function HocSinhChiTiet({ hs, lops, ghiDanh, quayLai }: { hs: Hoc
   const loaiHs = useMemo(() => phanLoaiHocSinh(hs.id, ghiDanh), [hs.id, ghiDanh])
   const trangThaiCt = thongTinTrangThaiChiTiet(loaiHs, dangNo.length > 0)
   const tinNhan = tinNhanPhuHuynh(hs.ho_ten, hp, duLopNghi)
+  const duKien = buoiDuKienThang(goi, thang)
   const tt = tinhTrangGoiNhieuLop(goi, dsLopDangHoc, homNay())
   const ngayNgan = (n?: string) => n ? `${n.slice(8)}/${n.slice(5, 7)}` : ''
 
@@ -143,7 +144,12 @@ export default function HocSinhChiTiet({ hs, lops, ghiDanh, quayLai }: { hs: Hoc
 
       <Card size="small">
         <Space wrap size="large">
-          <Statistic title="Buổi đi học tháng này" value={soCoMat} />
+          <Statistic title="Đã học tháng này" value={soCoMat} />
+          {/* goi_hoc chỉ giáo viên đọc được, nên trợ giảng không có số dự kiến */}
+          {duKien && (duKien.soThang === 1
+            ? <Statistic title="Dự kiến (gói 1 tháng)" value={duKien.goi} />
+            : <><Statistic title="Dự kiến tháng" value={duKien.thang} />
+              <Statistic title={`Dự kiến gói ${duKien.soThang} tháng`} value={duKien.goi} /></>)}
           <Statistic title="Tổng sticker" value={tongSticker} prefix="⭐" />
           <Statistic title="Buổi chưa học bù" value={chuaBu} />
           {ql && <Statistic title="Cần nộp" value={vnd(hp.conPhaiThu)} />}
@@ -181,6 +187,7 @@ export default function HocSinhChiTiet({ hs, lops, ghiDanh, quayLai }: { hs: Hoc
         {/* cùng dòng và cùng số với tin nhắn phụ huynh (grill 2026-12-02) */}
         <Descriptions size="small" column={{ xs: 1, sm: 2 }} items={[
           { label: 'Học phí', children: vnd(hp.hocPhi) },
+          ...(hp.hocLieu ? [{ label: 'Phí học liệu', children: vnd(hp.hocLieu) }] : []),
           { label: 'Nợ kỳ trước', children: vnd(hp.noKyTruoc) },
           ...(hp.duTru ? [{ label: 'Dư cũ (lớp nghỉ)', children: vnd(hp.duTru) }] : []),
           ...(hp.dieuChinh ? [{ label: 'Điều chỉnh', children: vnd(hp.dieuChinh) }] : []),
@@ -320,6 +327,7 @@ function ThuTien({ hs, dsLopDangHoc, dsLopDu, ngayVaoMin, goi, phieu, buoiDb, da
   const coGiaOverride = typeof v.don_gia === 'number' && !Number.isNaN(v.don_gia)
   const donGia = coGiaOverride ? v.don_gia : hs.don_gia
   const soThang = v.so_thang ?? 1
+  const hocLieu: number = v.phi_hoc_lieu ?? 0
   const traSau = soThang === 1 && (v.tra_sau ?? coTheTraSau)
   const thangBd: Thang = v.thang?.format?.('YYYY-MM') ?? thangBanDau
   const duCon = duConLaiNhieuLop(goi, buoiDb as BuoiDacBietLop[], dsLopDu, daHoan, thangBd)
@@ -327,13 +335,13 @@ function ThuTien({ hs, dsLopDangHoc, dsLopDu, ngayVaoMin, goi, phieu, buoiDb, da
   const chiTietLop = tienThang ? dsLopDangHoc.map((x, i) => `${x.ten}: ${soBuoiLop[i]}b × ${vnd(x.don_gia)}`).join(' + ') : null
   const tongTruocDu = tongGoi({
     id: '', hoc_sinh_id: hs.id, thang_bat_dau: `${thangBd}-01`, so_thang: soThang, don_gia: donGia,
-    buoi_du_kien: buoi, tien_thang: tienThang, tien_du_tru: 0, dieu_chinh: v.dieu_chinh ?? 0,
+    buoi_du_kien: buoi, tien_thang: tienThang, tien_du_tru: 0, dieu_chinh: v.dieu_chinh ?? 0, phi_hoc_lieu: hocLieu,
   })
   // trừ tiền dư không quá tổng gói, không thì gói âm
   const truToiDa = Math.max(0, Math.min(duCon, tongTruocDu))
   const tongGoiMoi = tongGoi({
     id: '', hoc_sinh_id: hs.id, thang_bat_dau: `${thangBd}-01`, so_thang: soThang, don_gia: donGia,
-    buoi_du_kien: buoi, tien_thang: tienThang, tien_du_tru: v.tien_du_tru ?? 0, dieu_chinh: v.dieu_chinh ?? 0,
+    buoi_du_kien: buoi, tien_thang: tienThang, tien_du_tru: v.tien_du_tru ?? 0, dieu_chinh: v.dieu_chinh ?? 0, phi_hoc_lieu: hocLieu,
   })
   const noGoi = v.loai === 'no' ? (noTheoGoi[(goi.find((g) => g.id === v.goi_id) ?? dangNo[0])?.id ?? ''] ?? 0) : 0
 
@@ -355,6 +363,7 @@ function ThuTien({ hs, dsLopDangHoc, dsLopDu, ngayVaoMin, goi, phieu, buoiDb, da
           tien_thang: tienThang, tra_sau: traSau,
           lop_gia: dsLopDangHoc.map((l) => ({ lop_id: l.lop_id, ngay_vao: l.ngay_vao, don_gia: coGiaOverride ? donGia : l.don_gia })),
           tien_du_tru: x.tien_du_tru ?? 0, dieu_chinh: x.dieu_chinh ?? 0, ly_do_dieu_chinh: x.ly_do || null,
+          phi_hoc_lieu: x.phi_hoc_lieu ?? 0,
         }).select().single()) as Goi
         goiId = g.id
       } catch (e) { message.error((e as Error).message); return }
@@ -377,7 +386,7 @@ function ThuTien({ hs, dsLopDangHoc, dsLopDu, ngayVaoMin, goi, phieu, buoiDb, da
     <Modal open title={`Thu tiền: ${hs.ho_ten}`} onCancel={dong} onOk={() => luu()} okText="Lưu" confirmLoading={dangLuu}>
       <Form form={form} layout="vertical" initialValues={{
         loai: dangNo.length ? 'no' : 'moi', goi_id: dangNo[0]?.id, so_thang: 1, tra_sau: coTheTraSau, thang: dayjs(thangBanDau),
-        tien_du_tru: truBanDau, ngay_thu: dayjs(), hinh_thuc: 'tien_mat',
+        tien_du_tru: truBanDau, phi_hoc_lieu: 0, ngay_thu: dayjs(), hinh_thuc: 'tien_mat',
       }} onValuesChange={(doi, tatCa) => {
         // đổi kiểu gói thì nhảy về tháng mặc định của kiểu đó: trả sau là tháng đã học, trả trước là tháng sau gói cuối
         if ('so_thang' in doi || 'tra_sau' in doi) {
@@ -405,18 +414,22 @@ function ThuTien({ hs, dsLopDangHoc, dsLopDu, ngayVaoMin, goi, phieu, buoiDb, da
             extra={v.don_gia === 0 && <span style={{ color: MAU.do }}>0 = gói này 0đ. Để trống để dùng giá mặc định.</span>}>
             <InputNumber {...tien} placeholder={coGiaRiengLop ? 'Theo từng lớp' : `${donGia}`} />
           </Form.Item>
+          <Form.Item name="phi_hoc_lieu" label="Phí học liệu (đóng trước ngày 15)">
+            <InputNumber {...tien} />
+          </Form.Item>
           <Form.Item name="tien_du_tru" label={`Trừ tiền dư (còn lại ${vnd(duCon)})`}
             rules={[{ validator: (_, so) => (so ?? 0) >= 0 && (so ?? 0) <= truToiDa ? Promise.resolve() : Promise.reject(new Error(`Chỉ trừ tối đa ${vnd(truToiDa)}`)) }]}
             extra={!duCon && 'Chưa có tiền dư: tiền dư chỉ sinh từ buổi lớp nghỉ của gói đã kết thúc. Tiền dư ngoài app (sổ cũ) nhập ở ô Điều chỉnh bằng số âm.'}>
             <InputNumber {...tien} max={truToiDa} disabled={!duCon} />
           </Form.Item>
           <Form.Item name="dieu_chinh" label="Điều chỉnh (giảm thì nhập số âm)"
-            dependencies={['don_gia', 'so_thang', 'thang', 'tien_du_tru']}
+            dependencies={['don_gia', 'so_thang', 'thang', 'tien_du_tru', 'phi_hoc_lieu']}
             rules={[{
               validator: (_, dc) => {
                 const tongThu = tongGoi({
                   id: '', hoc_sinh_id: hs.id, thang_bat_dau: `${thangBd}-01`, so_thang: soThang, don_gia: donGia,
                   buoi_du_kien: buoi, tien_thang: tienThang, tien_du_tru: form.getFieldValue('tien_du_tru') ?? 0, dieu_chinh: dc ?? 0,
+                  phi_hoc_lieu: form.getFieldValue('phi_hoc_lieu') ?? 0,
                 })
                 return tongThu >= 0 ? Promise.resolve() : Promise.reject(new Error('Tổng tiền gói học không được âm'))
               },
@@ -425,7 +438,7 @@ function ThuTien({ hs, dsLopDangHoc, dsLopDu, ngayVaoMin, goi, phieu, buoiDb, da
           <p>
             {traSau ? 'Buổi tính tiền' : 'Buổi dự kiến'}: {Object.entries(buoi).map(([t, n]) => `T${t.slice(5)}: ${n}`).join(', ')}
             {chiTietLop && <span style={{ display: 'block', fontSize: 12, color: MAU.chuPhu }}>({chiTietLop})</span>}
-            {' → '}<b>Tổng gói: {vnd(tongGoiMoi)}</b>
+            {' → '}<b>Tổng gói: {hocLieu ? `học phí ${vnd(tongGoiMoi - hocLieu)} + học liệu ${vnd(hocLieu)} = ` : ''}{vnd(tongGoiMoi)}</b>
           </p>
         </>}
         {v.loai === 'no'

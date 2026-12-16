@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  conNoGoi, demBuoiDuKien, demBuoiDuKienNhieuLop, demChuaBu, demNghiPhu, duConLai, duConLaiNhieuLop, goiCuaThang,
+  buoiDuKienThang, conNoGoi, demBuoiDuKien, hocLieuThang, demBuoiDuKienNhieuLop, demChuaBu, demNghiPhu, duConLai, duConLaiNhieuLop, goiCuaThang,
   buoiTraSauTheoLop, cacThangGoi, hoanChoDongThua, hocPhiGocThang, hocPhiTheoGoi, traSauThang, moTaGiaThang, tinNhanPhuHuynh, noThucCuaGoi, tenGoi, tienDuGoiNhieuLop, tinhTienThangNhieuLop, tinhTrangGoi, tinhTrangGoiNhieuLop, tinNhanGiaHan, vnd,
   type PhieuThu, phaiThuTheoThang, tienDu, tongGoi, tongHopHocSinh,
   trangThaiThang, type BuoiDacBiet, type BuoiDacBietLop, type Goi,
@@ -654,5 +654,37 @@ describe('hoàn tiền: trả đóng thừa trước, còn lại trừ tiền d�
   it('hoàn 500k: 200k cho đóng thừa, 300k còn lại để trừ tiền dư lớp nghỉ', () => {
     expect(hoanChoDongThua([g11], phieu, 500_000)).toBe(200_000)
     expect(hoanChoDongThua([g11], [], 500_000)).toBe(0)
+  })
+})
+
+describe('phí học liệu và buổi dự kiến (grill 2026-12-16)', () => {
+  const g = goi({ id: 'hl', thang_bat_dau: '2026-12-01', so_thang: 3, don_gia: 100_000,
+    buoi_du_kien: { '2026-12': 9, '2027-01': 8, '2027-02': 8 }, phi_hoc_lieu: 150_000 })
+
+  it('học liệu vào tháng đầu gói, cộng vào tổng gói và sổ tháng đầu', () => {
+    expect(phaiThuTheoThang(g)).toEqual({ '2026-12': 1_050_000, '2027-01': 800_000, '2027-02': 800_000 })
+    expect(tongGoi(g)).toBe(2_650_000)
+    expect(hocLieuThang([g], '2026-12')).toBe(150_000)
+    expect(hocLieuThang([g], '2027-01')).toBe(0)
+    expect(tongHopHocSinh([g], [], '2026-12').conPhaiThu).toBe(1_050_000)
+  })
+
+  it('thẻ và tin nhắn: dòng Phí học liệu dưới Học phí, Số cần nộp gồm cả học liệu', () => {
+    const hp = hocPhiTheoGoi([g], [{ goi_id: 'hl', so_tien: 1_000_000, ngay_thu: '2026-12-05' }], '2027-01')
+    expect(hp).toMatchObject({ hocPhi: 2_500_000, hocLieu: 150_000, daThu: 1_000_000, conPhaiThu: 1_650_000 })
+    expect(tinNhanPhuHuynh('An', hp, 0)).toContain('- Học phí: 2.500.000 đ\n- Phí học liệu: 150.000 đ\n- Nợ cũ: 0 đ')
+    // không có học liệu thì không có dòng
+    expect(tinNhanPhuHuynh('An', hocPhiTheoGoi([{ ...g, phi_hoc_lieu: 0 }], [], '2026-12'), 0)).not.toContain('học liệu')
+  })
+
+  it('điều chỉnh âm miễn được học liệu: chỉ cần tổng gói không âm', () => {
+    const g0 = goi({ id: 'g0', thang_bat_dau: '2026-12-01', don_gia: 0, buoi_du_kien: { '2026-12': 9 }, phi_hoc_lieu: 150_000, dieu_chinh: -150_000 })
+    expect(tongGoi(g0)).toBe(0)
+    expect(hocPhiTheoGoi([g0], [], '2026-12')).toMatchObject({ hocPhi: 0, hocLieu: 150_000, dieuChinh: -150_000, conPhaiThu: 0 })
+  })
+
+  it('buổi dự kiến của tháng và của cả gói; chưa có gói thì undefined', () => {
+    expect(buoiDuKienThang([g], '2027-01')).toEqual({ thang: 8, goi: 25, soThang: 3 })
+    expect(buoiDuKienThang([g], '2026-11')).toBeUndefined()
   })
 })

@@ -27,7 +27,7 @@ const COT: Record<string, string> = {
   danh_muc: 'Mục', ghi_chu: 'Ghi chú', sdt_phu_huynh: 'SĐT phụ huynh',
   ten_phu_huynh: 'Tên phụ huynh', hoat_dong: 'Hoạt động', sticker_dau_ky: 'Sticker đã có', loai: 'Loại',
   bat_dau: 'Bắt đầu', ket_thuc: 'Kết thúc', ngay_vao: 'Ngày vào', thang_bat_dau: 'Từ tháng', so_thang: 'Số tháng',
-  tien_du_tru: 'Trừ tiền dư', dieu_chinh: 'Điều chỉnh', ly_do_dieu_chinh: 'Lý do điều chỉnh', link_zalo: 'Link Zalo',
+  tien_du_tru: 'Trừ tiền dư', phi_hoc_lieu: 'Phí học liệu', dieu_chinh: 'Điều chỉnh', ly_do_dieu_chinh: 'Lý do điều chỉnh', link_zalo: 'Link Zalo',
   so_dien_thoai: 'SĐT', ten_dang_nhap: 'Tên đăng nhập', vai_tro: 'Vai trò', phai_doi_mat_khau: 'Phải đổi mật khẩu',
 }
 // mã nội bộ, người đọc không cần

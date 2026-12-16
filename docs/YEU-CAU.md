@@ -432,6 +432,26 @@ Thực tế gói 1 tháng thường thu **sau khi học xong** (tháng 12 thu ti
   khác 0) · Đã thu · Đóng thừa gói trước (khi khác 0) · Số cần nộp · Tiền dư do lớp nghỉ sẽ trừ vào gói sau (khi khác 0).
 - **Thẻ Học phí** hiện đúng các dòng và số như tin nhắn (Học phí gốc thay cho "Học phí gói").
 
+### Buổi dự kiến, còn nợ theo gói ở tab Học phí, phí học liệu (grill 2026-12-16)
+
+- **Buổi dự kiến** lấy từ `goi_hoc.buoi_du_kien` của gói phủ tháng đang xem (gói trả sau: buổi tính tiền). Thẻ tóm tắt
+  trang học sinh: "Buổi đi học tháng này" đổi thành **"Đã học tháng này"**; thêm **"Dự kiến tháng"** và **"Dự kiến gói"**
+  (gói 1 tháng chỉ một ô "Dự kiến (gói 1 tháng)"); tháng chưa có gói thì không hiện. Chỉ giáo viên thấy, vì RLS
+  `goi_hoc` chỉ cho giáo viên đọc.
+- **Excel, sheet Học phí**: cột "Số buổi" (vốn là buổi đã đi học: có mặt + học bù) đổi tên **"Đã học"**; thêm cột
+  **"Dự kiến tháng"**, **"Dự kiến gói"** (trống khi chưa có gói). Sheet Tổng hợp giữ nguyên phần buổi.
+- **Còn nợ theo cả gói ở tab Học phí** (thay phần "tab Học phí vẫn tính theo tháng" ở mục 2026-12-02): số đỏ "còn nợ"
+  từng em và bộ lọc Còn nợ / Đã đủ dùng đúng số "Cần nộp" của trang chi tiết (`hocPhiTheoGoi`). Excel thêm cột
+  **"Còn nợ cả gói"** ở sheet Học phí; sheet **Công nợ** tính theo gói. Khung tổng sổ tháng, cột "Còn nợ" theo tháng
+  và chốt sổ giữ theo tháng (sổ đã chốt không đổi số).
+- **Phí học liệu** là khoản phải thu như học phí: cột `goi_hoc.phi_hoc_lieu` (≥ 0, **luôn mặc định 0**), nhập ở ô
+  "Phí học liệu (đóng trước ngày 15)" khi **Đóng gói mới**. Cộng vào tổng gói, nên vào nợ, Còn phải thu, Cần nộp,
+  Công nợ. Thuộc **tháng đầu của gói** (sổ tháng đó). Điều chỉnh / Trừ tiền dư được trừ cả vào học liệu, chỉ cần tổng
+  gói ≥ 0. Không tính vào tiền dư lớp nghỉ, không vào tin nhắn nhắc gia hạn.
+- Gói đã tạo không thêm học liệu; cần thì cộng vào gói kế tiếp bằng ô Điều chỉnh. Gói cũ giữ nguyên (học liệu 0).
+- Hiện khi khác 0: form Thu tiền `Tổng gói: học phí X + học liệu Y = Z`; thẻ Học phí và tin nhắn phụ huynh dòng
+  `- Phí học liệu: Y` ngay dưới Học phí; tab Học phí `· học liệu Y`; Excel cột "Học liệu" ở sheet Học phí và Tổng hợp.
+
 ## Câu hỏi còn mở
 
 Không còn.
