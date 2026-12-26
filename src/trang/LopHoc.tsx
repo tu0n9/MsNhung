@@ -52,7 +52,7 @@ export default function LopHoc() {
   const tai = async () => {
     const [l, h, g, t] = await Promise.all([
       q(sb.from('lop').select('*').order('ten')),
-      taiHet((a, b) => sb.from('hoc_sinh').select('*').order('ho_ten').order('id').range(a, b)),
+      taiHet((a, b) => sb.from('hoc_sinh').select('*').is('an_luc', null).order('ho_ten').order('id').range(a, b)),
       taiHet((a, b) => sb.from('ghi_danh').select('*').order('id').range(a, b)),
       taiTongSticker(),
     ])
@@ -266,24 +266,10 @@ export default function LopHoc() {
     } catch (e) { message.error((e as Error).message) }
   }
 
-  // Ở màn Quản lý Học sinh: xoá hẳn hồ sơ học sinh khi nhập nhầm và chưa có dữ liệu điểm danh / học phí / sticker / chi phí
   const xoaHoSoHs = async (h: HocSinh) => {
     try {
-      const kq = await Promise.all([
-        sb.from('diem_danh').select('hoc_sinh_id', { count: 'exact', head: true }).eq('hoc_sinh_id', h.id),
-        sb.from('goi_hoc').select('id', { count: 'exact', head: true }).eq('hoc_sinh_id', h.id),
-        sb.from('sticker_cong_tru').select('id', { count: 'exact', head: true }).eq('hoc_sinh_id', h.id),
-        sb.from('chi_phi').select('id', { count: 'exact', head: true }).eq('hoc_sinh_id', h.id),
-      ])
-      for (const r of kq) if (r.error) throw new Error(r.error.message)
-      if (kq.some((r) => (r.count ?? 0) > 0)) {
-        message.error('Học sinh đã có dữ liệu điểm danh hoặc học phí, không thể xoá hẳn (chỉ nên ngừng học trong lớp)')
-        return
-      }
-      await q(sb.from('ghi_danh').delete().eq('hoc_sinh_id', h.id))
-      await q(sb.from('hoc_sinh').delete().eq('id', h.id))
-      if (h.avatar) await sb.storage.from('anh').remove([h.avatar])
-      message.success(`Đã xoá hồ sơ ${h.ho_ten} (${h.ma_hs})`)
+      await q(sb.rpc('an_hoc_sinh', { p_id: h.id }))
+      message.success(`Đã ẩn hồ sơ ${h.ho_ten} (${h.ma_hs})`)
       tai()
     } catch (e) { message.error((e as Error).message) }
   }
@@ -502,9 +488,9 @@ export default function LopHoc() {
               return (
                 <List.Item style={{ cursor: 'pointer' }} onClick={() => setXem(h)} actions={ql ? [
                   <a key="s" onClick={(e) => { e.stopPropagation(); setSuaHs(h) }}>{loai === 'chua_xep' ? 'Xếp lớp / Sửa' : 'Sửa'}</a>,
-                  <Popconfirm key="x" title={`Xoá hẳn hồ sơ ${h.ho_ten} (${h.ma_hs})?`}
-                    description="Chỉ xoá được học sinh nhập nhầm, chưa có điểm danh hay phiếu thu."
-                    okText="Xoá hẳn" okButtonProps={{ danger: true }}
+                  <Popconfirm key="x" title={`Xoá hồ sơ ${h.ho_ten} (${h.ma_hs})?`}
+                    description="Học sinh sẽ được ẩn khỏi mọi lớp. Điểm danh và học phí vẫn thuộc mã cũ. Tạo lại sẽ cấp mã mới."
+                    okText="Xoá" okButtonProps={{ danger: true }}
                     onConfirm={() => xoaHoSoHs(h)}>
                     <a style={{ color: 'red' }} onClick={(e) => e.stopPropagation()}>Xoá</a></Popconfirm>,
                 ] : []}>

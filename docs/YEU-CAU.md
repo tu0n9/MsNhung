@@ -75,8 +75,8 @@ Vòng 2 (2026-11-15). Chỗ nào khác vòng 1 thì vòng 2 thắng:
   Chênh lệch thu chi = thực thu − tổng chi (theo dòng tiền).
 - **Chốt sổ:** khoá điểm danh, phiếu thu, chi phí của tháng; nợ cuối kỳ ghi cố định làm nợ kỳ trước của tháng sau.
   Chỉ giáo viên mở khoá được, phải ghi lý do; chốt lại thì app tính lại.
-- **Học sinh nghỉ hẳn:** trạng thái "Ngừng học", ẩn khỏi điểm danh, giữ lịch sử và công nợ. Chỉ xoá hẳn được học sinh
-  chưa có dữ liệu.
+- **Ngừng** áp dụng cho từng lớp. **Xoá** trong danh sách học sinh ẩn hồ sơ khỏi mọi lớp, kể cả khi đã có điểm danh.
+  Lịch sử, ảnh và công nợ vẫn thuộc mã cũ. DevOps xử lý khôi phục khi cần. Tạo lại cùng tên và SĐT sẽ cấp mã mới.
 - **Chi phí:** danh mục cố định, giáo viên thêm mục được (lương trợ giảng do app tự sinh); mỗi khoản có ngày, số tiền,
   ghi chú; tính theo ngày chi.
 

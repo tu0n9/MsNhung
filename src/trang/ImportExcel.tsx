@@ -31,7 +31,7 @@ export default function ImportExcel() {
   const taiCo = async () => {
     const [l, h, g] = await Promise.all([
       q(sb.from('lop').select('*').order('ten')),
-      taiHet((a, b) => sb.from('hoc_sinh').select('*').order('id').range(a, b)),
+      taiHet((a, b) => sb.from('hoc_sinh').select('*').is('an_luc', null).order('id').range(a, b)),
       taiHet((a, b) => sb.from('ghi_danh').select('*').order('id').range(a, b)),
     ])
     setLopCo(l as Lop[]); setHsCo(h as HocSinh[]); setGdCo(g as GhiDanh[])
@@ -44,7 +44,7 @@ export default function ImportExcel() {
       const [{ lopTho, hsTho }, l, h, g] = await Promise.all([
         docFile(await f.arrayBuffer()),
         q(sb.from('lop').select('*').order('ten')),
-        taiHet((a, b) => sb.from('hoc_sinh').select('*').order('id').range(a, b)),
+        taiHet((a, b) => sb.from('hoc_sinh').select('*').is('an_luc', null).order('id').range(a, b)),
         taiHet((a, b) => sb.from('ghi_danh').select('*').order('id').range(a, b)),
       ])
       setLopCo(l as Lop[]); setHsCo(h as HocSinh[]); setGdCo(g as GhiDanh[])

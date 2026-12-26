@@ -42,7 +42,7 @@ export default function DanhGia() {
       q(sb.from('danh_gia').select('*').eq('thang', `${thang}-01`).order('gui_luc')),
       q(sb.from('danh_gia').select('*').eq('thang', thangTruoc)),
       q(sb.from('lop').select('*').eq('hoat_dong', true).order('ten')),
-      taiHet((a, b) => sb.from('hoc_sinh').select('*').order('ho_ten').order('id').range(a, b)),
+      taiHet((a, b) => sb.from('hoc_sinh').select('*').is('an_luc', null).order('ho_ten').order('id').range(a, b)),
       taiHet((a, b) => sb.from('ghi_danh').select('*').eq('trang_thai', 'dang_hoc').order('id').range(a, b)),
     ])
     setMa((l as { ma: string } | null)?.ma ?? null)
