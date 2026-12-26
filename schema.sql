@@ -45,6 +45,23 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp" WITH SCHEMA "extensions";
 
 
 
+CREATE OR REPLACE FUNCTION "public"."an_hoc_sinh"("p_id" "uuid") RETURNS "void"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'public'
+    AS $$
+begin
+  if la_quan_ly() is not true then raise exception 'Không có quyền'; end if;
+  update hoc_sinh set an_luc = coalesce(an_luc, now()), trang_thai = 'ngung'
+    where id = p_id;
+  if not found then raise exception 'Không tìm thấy học sinh'; end if;
+  update ghi_danh set trang_thai = 'ngung'
+    where hoc_sinh_id = p_id and trang_thai = 'dang_hoc';
+end $$;
+
+
+ALTER FUNCTION "public"."an_hoc_sinh"("p_id" "uuid") OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."chot_so"("thang" "date") RETURNS "void"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public'
@@ -298,6 +315,21 @@ end $$;
 
 
 ALTER FUNCTION "public"."gui_danh_gia"("p_ma" "text", "p_lop" "uuid", "p_hoc_sinh" "uuid", "p_khoa_hoc" "text", "p_kho_khan" "text", "p_tro_giang" "jsonb") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."kiem_tra_ghi_danh_hs_an"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO 'public'
+    AS $$
+declare da_an timestamptz;
+begin
+  select an_luc into da_an from hoc_sinh where id = new.hoc_sinh_id for share;
+  if da_an is not null then raise exception 'Hồ sơ đã ẩn, hãy tải lại danh sách'; end if;
+  return new;
+end $$;
+
+
+ALTER FUNCTION "public"."kiem_tra_ghi_danh_hs_an"() OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."kiem_tra_khoa"("ngay" "date") RETURNS "void"
@@ -874,6 +906,7 @@ CREATE TABLE IF NOT EXISTS "public"."hoc_sinh" (
     "link_zalo" "text",
     "ma_hs" "text" DEFAULT "public"."sinh_ma_hs"() NOT NULL,
     "don_gia" integer NOT NULL,
+    "an_luc" timestamp with time zone,
     CONSTRAINT "hoc_sinh_don_gia_check" CHECK (("don_gia" >= 0)),
     CONSTRAINT "hoc_sinh_don_gia_rieng_check" CHECK (("don_gia_rieng" >= 0)),
     CONSTRAINT "hoc_sinh_link_zalo_check" CHECK (("link_zalo" ~ '^https://zalo\.me/\S+$'::"text")),
@@ -1237,6 +1270,10 @@ CREATE OR REPLACE TRIGGER "chan_buoi_nghi" BEFORE INSERT OR UPDATE ON "public"."
 
 
 CREATE OR REPLACE TRIGGER "chan_buoi_nghi" BEFORE INSERT OR UPDATE ON "public"."tro_giang_buoi" FOR EACH ROW EXECUTE FUNCTION "public"."trg_chan_buoi_nghi"();
+
+
+
+CREATE OR REPLACE TRIGGER "chan_ghi_danh_hs_an" BEFORE INSERT OR UPDATE ON "public"."ghi_danh" FOR EACH ROW WHEN (("new"."trang_thai" = 'dang_hoc'::"text")) EXECUTE FUNCTION "public"."kiem_tra_ghi_danh_hs_an"();
 
 
 
@@ -1773,6 +1810,11 @@ GRANT USAGE ON SCHEMA "public" TO "service_role";
 
 
 
+
+
+
+REVOKE ALL ON FUNCTION "public"."an_hoc_sinh"("p_id" "uuid") FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."an_hoc_sinh"("p_id" "uuid") TO "authenticated";
 
 
 
