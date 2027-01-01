@@ -4,7 +4,7 @@ SET session_replication_role = replica;
 -- PostgreSQL database dump
 --
 
--- \restrict 5rWsnHpXYH4IiZF5p13VovGhfm2sxsANXS95pY8G4tvRVv6eI4ZgX0NfdDlird1
+-- \restrict h08CSKv84aKOOvo5iuOe48YfR0BpRZszNRYqmhhQMd4nvWAY3UDxkrcefaRZiGd
 
 -- Dumped from database version 17.11
 -- Dumped by pg_dump version 17.12
@@ -58,8 +58,8 @@ COPY "auth"."users" ("instance_id", "id", "aud", "role", "email", "encrypted_pas
 00000000-0000-0000-0000-000000000000	9b8a626d-c10d-443e-adcf-8b152a9b6c90	authenticated	authenticated	ac70b571-f88b-4b91-910e-2056e06887f5@msnhung.local	$2a$10$L6Hx8GBRQb3UJP0RgrP49uzhjOQobgfNWJ4h4I/xunR7cf5q/sRSW	2026-11-18 11:01:13.795726+00	\N		\N		\N			\N	\N	{"provider": "email", "providers": ["email"]}	{"email_verified": true}	\N	2026-11-18 11:01:13.775131+00	2026-11-18 11:01:13.797193+00	\N	\N			\N		0	\N		\N	f	\N	f
 00000000-0000-0000-0000-000000000000	69dc8fb7-cf4b-4ce8-9dac-fe767f6968ed	authenticated	authenticated	8a80fc97-4996-4655-afee-8eac991e9a12@msnhung.local	$2a$10$97fyKO0vuMQfYkBUWS32X.Q56vy5lBsfCC.aooYX7mAnGjFJmA3xW	2026-11-18 10:48:28.317304+00	\N		\N		\N			\N	2026-11-26 12:57:46.007037+00	{"provider": "email", "providers": ["email"]}	{"email_verified": true}	\N	2026-11-18 10:48:28.280417+00	2026-12-31 13:43:33.199795+00	\N	\N			\N		0	\N		\N	f	\N	f
 00000000-0000-0000-0000-000000000000	77ffcb33-c53a-41b3-a728-f1fdb13cc37b	authenticated	authenticated	19f38f04-61b3-43ca-8335-d6f1b809a252@msnhung.local	$2a$10$tgJwaw/JFI4E7hab8YRaGOOclde/9PSkhcngbqfe6d7aeED.Crtfm	2026-11-18 10:49:19.499215+00	\N		\N		\N			\N	2026-11-20 09:39:16.892235+00	{"provider": "email", "providers": ["email"]}	{"email_verified": true}	\N	2026-11-18 10:49:19.494982+00	2026-12-28 12:45:55.716061+00	\N	\N			\N		0	\N		\N	f	\N	f
-00000000-0000-0000-0000-000000000000	43d2ab0d-e902-49d7-9e81-a3696d296ad2	authenticated	authenticated	admin@msnhung.local	$2a$10$BCdkciwG3PPPv4yCMa50oefbpbFKmU9xlXou.UTQCXONcdSKZxnAO	2026-11-15 10:27:58.76274+00	\N		\N		\N			\N	2026-12-31 11:21:22.071913+00	{"provider": "email", "providers": ["email"]}	{"email_verified": true}	\N	2026-11-15 10:27:58.741954+00	2026-12-31 15:23:18.480226+00	\N	\N			\N		0	\N		\N	f	\N	f
 00000000-0000-0000-0000-000000000000	355cb204-698c-4673-8d42-0ed639b18bc5	authenticated	authenticated	8e43ad21-a61e-4c68-aa0b-ccd424dde6f0@msnhung.local	$2a$10$NRovWmHKzXT1l2q0erD2AO0bltq9jpOzJ6BbuVAv0KmlhpMIzeyim	2026-11-29 02:22:55.372613+00	\N		\N		\N			\N	2026-12-10 14:54:17.170209+00	{"provider": "email", "providers": ["email"]}	{"email_verified": true}	\N	2026-11-29 02:22:55.338665+00	2026-12-27 10:33:40.240933+00	\N	\N			\N		0	\N		\N	f	\N	f
+00000000-0000-0000-0000-000000000000	43d2ab0d-e902-49d7-9e81-a3696d296ad2	authenticated	authenticated	admin@msnhung.local	$2a$10$BCdkciwG3PPPv4yCMa50oefbpbFKmU9xlXou.UTQCXONcdSKZxnAO	2026-11-15 10:27:58.76274+00	\N		\N		\N			\N	2026-12-31 11:21:22.071913+00	{"provider": "email", "providers": ["email"]}	{"email_verified": true}	\N	2026-11-15 10:27:58.741954+00	2027-01-01 19:44:06.469333+00	\N	\N			\N		0	\N		\N	f	\N	f
 00000000-0000-0000-0000-000000000000	8f2ca2fa-e36b-4f1c-89a0-aade2484f779	authenticated	authenticated	ed73e7b8-d79a-4f34-9401-1efaf3f11565@msnhung.local	$2a$10$8n65S02U/HG.Rmr2jAcy8u1QE2e0D1Naf88B10Ns8/hPfAOOt6zTO	2026-11-21 04:24:05.344258+00	\N		\N		\N			\N	2026-11-23 12:10:29.947206+00	{"provider": "email", "providers": ["email"]}	{"email_verified": true}	\N	2026-11-21 04:24:05.328421+00	2026-11-23 12:10:29.976939+00	\N	\N			\N		0	\N		\N	f	\N	f
 \.
 
@@ -109,16 +109,16 @@ eeb51907-2ea4-4b83-ac18-4d4d82e61ad1	7925dcdb-7311-4634-896a-b4b6386b2df2	2026-1
 24c1455c-54c8-46b9-a67d-3039d0618d9a	355cb204-698c-4673-8d42-0ed639b18bc5	2026-12-04 12:39:27.510448+00	2026-12-10 14:50:03.346381+00	\N	aal1	\N	2026-12-10 14:50:03.346242	Mozilla/5.0 (Linux; Android 12; SM-G975F Build/SP1A.210812.016; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/158.0.8127.92 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/589.0.0.119.98;]	42.119.42.137	\N	\N	\N	\N	\N
 716dacc1-53ab-41c1-9239-791b5f7c97b8	43d2ab0d-e902-49d7-9e81-a3696d296ad2	2026-12-16 14:46:36.56217+00	2026-12-16 14:46:36.56217+00	\N	aal1	\N	\N	Python-urllib/3.12	183.80.162.152	\N	\N	\N	\N	\N
 2e3ad4f2-a57e-494e-b69c-a8753cee3b40	69dc8fb7-cf4b-4ce8-9dac-fe767f6968ed	2026-11-26 12:57:46.00716+00	2026-11-28 11:39:08.614296+00	\N	aal1	\N	2026-11-28 11:39:08.614099	Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/24B156 [FBAN/FBIOS;FBAV/588.0.0.20.106;FBBV/1114939974;FBDV/iPhone14,7;FBMD/iPhone;FBSN/iOS;FBSV/27.2.1;FBSS/3;FBCR/;FBID/phone;FBLC/vi_VN;FBOP/80]	118.70.85.237	\N	\N	\N	\N	\N
-65bc878a-a792-4338-91ad-81a7bcacbd72	43d2ab0d-e902-49d7-9e81-a3696d296ad2	2026-12-17 13:02:57.618036+00	2026-12-31 12:59:02.281039+00	\N	aal1	\N	2026-12-31 12:59:02.280909	Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Zalo iOS/261202812 ZaloTheme/dark ZaloLanguage/vn	183.81.122.141	\N	\N	\N	\N	\N
-76b2002d-6c33-41c2-863a-142c39228fca	43d2ab0d-e902-49d7-9e81-a3696d296ad2	2026-12-18 13:37:27.566467+00	2026-12-31 13:25:06.153828+00	\N	aal1	\N	2026-12-31 13:25:06.153655	Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1	14.226.20.201	\N	\N	\N	\N	\N
 c0d0a073-5f8e-45d2-b701-61fb6aee22fd	69dc8fb7-cf4b-4ce8-9dac-fe767f6968ed	2026-11-19 13:09:30.604521+00	2026-12-31 13:43:33.218456+00	\N	aal1	\N	2026-12-31 13:43:33.218286	Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1	14.226.20.201	\N	\N	\N	\N	\N
 8ee6a67d-140d-4f34-a03e-ea1536503fe8	355cb204-698c-4673-8d42-0ed639b18bc5	2026-12-10 14:54:17.17154+00	2026-12-27 10:33:40.262218+00	\N	aal1	\N	2026-12-27 10:33:40.262076	Mozilla/5.0 (Linux; Android 12; SM-G975F Build/SP1A.210812.016;) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/158.0.8127.92 Mobile Safari/537.36 Zalo android/261201901 ZaloTheme/light ZaloLanguage/vi	104.28.222.75	\N	\N	\N	\N	\N
 94c42b8a-c8bf-4647-ae20-8dd36d723673	43d2ab0d-e902-49d7-9e81-a3696d296ad2	2026-12-30 16:57:37.251507+00	2026-12-30 16:57:37.251507+00	\N	aal1	\N	\N	Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1	104.28.68.155	\N	\N	\N	\N	\N
 bb7a58bd-1b3c-4aea-bb13-711de81f8e71	43d2ab0d-e902-49d7-9e81-a3696d296ad2	2026-12-26 06:15:50.312628+00	2026-12-26 06:15:50.312628+00	\N	aal1	\N	\N	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0	116.96.44.0	\N	\N	\N	\N	\N
 933123aa-2b5c-4cc9-956a-d62c83611f5a	43d2ab0d-e902-49d7-9e81-a3696d296ad2	2026-12-18 07:48:41.685199+00	2026-12-18 07:48:41.685199+00	\N	aal1	\N	\N	Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1	42.118.49.26	\N	\N	\N	\N	\N
-4184f417-c236-4082-84eb-35869baad9b7	43d2ab0d-e902-49d7-9e81-a3696d296ad2	2026-12-17 06:49:23.948489+00	2026-12-31 15:23:18.507254+00	\N	aal1	\N	2026-12-31 15:23:18.507125	Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6.1 Mobile/15E148 Safari/604.1	117.2.113.40	\N	\N	\N	\N	\N
 e938b10b-824a-4bca-8dde-87a33c2ea29e	43d2ab0d-e902-49d7-9e81-a3696d296ad2	2026-12-25 10:05:01.087552+00	2026-12-28 08:51:39.078086+00	\N	aal1	\N	2026-12-28 08:51:39.077897	Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1	59.153.234.202	\N	\N	\N	\N	\N
 91690ac6-1ebb-4b32-8773-d6f5c7f94e1c	43d2ab0d-e902-49d7-9e81-a3696d296ad2	2026-12-21 06:51:32.224988+00	2026-12-31 05:15:37.908977+00	\N	aal1	\N	2026-12-31 05:15:37.908814	Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0	42.112.141.47	\N	\N	\N	\N	\N
+4184f417-c236-4082-84eb-35869baad9b7	43d2ab0d-e902-49d7-9e81-a3696d296ad2	2026-12-17 06:49:23.948489+00	2027-01-01 06:38:32.784746+00	\N	aal1	\N	2027-01-01 06:38:32.784567	Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6.1 Mobile/15E148 Safari/604.1	42.112.110.11	\N	\N	\N	\N	\N
+76b2002d-6c33-41c2-863a-142c39228fca	43d2ab0d-e902-49d7-9e81-a3696d296ad2	2026-12-18 13:37:27.566467+00	2027-01-01 11:38:26.584421+00	\N	aal1	\N	2027-01-01 11:38:26.584267	Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1	14.226.20.201	\N	\N	\N	\N	\N
+65bc878a-a792-4338-91ad-81a7bcacbd72	43d2ab0d-e902-49d7-9e81-a3696d296ad2	2026-12-17 13:02:57.618036+00	2027-01-01 19:44:06.485125+00	\N	aal1	\N	2027-01-01 19:44:06.485006	Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Zalo iOS/261202812 ZaloTheme/dark ZaloLanguage/vn	113.185.151.238	\N	\N	\N	\N	\N
 a4238d8f-e522-424c-bf4a-da89a2d6f88f	43d2ab0d-e902-49d7-9e81-a3696d296ad2	2026-12-31 11:21:22.072782+00	2026-12-31 11:21:22.072782+00	\N	aal1	\N	\N	Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1	14.232.223.149	\N	\N	\N	\N	\N
 98d9f79f-0ff0-4861-aa57-09ae20073ef4	77ffcb33-c53a-41b3-a728-f1fdb13cc37b	2026-11-20 09:39:16.892389+00	2026-12-28 12:45:55.741271+00	\N	aal1	\N	2026-12-28 12:45:55.741077	Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36	183.81.122.141	\N	\N	\N	\N	\N
 a68aa01c-1847-4ce3-bd73-0db039d1a2af	43d2ab0d-e902-49d7-9e81-a3696d296ad2	2026-12-23 12:57:52.270439+00	2026-12-23 12:57:52.270439+00	\N	aal1	\N	\N	Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1	42.118.49.26	\N	\N	\N	\N	\N
@@ -444,13 +444,16 @@ COPY "auth"."refresh_tokens" ("instance_id", "id", "token", "user_id", "revoked"
 00000000-0000-0000-0000-000000000000	1225	jdiy34ccfgki	69dc8fb7-cf4b-4ce8-9dac-fe767f6968ed	t	2026-12-30 12:36:08.940657+00	2026-12-31 11:51:49.55391+00	b2edsy73fy5e	c0d0a073-5f8e-45d2-b701-61fb6aee22fd
 00000000-0000-0000-0000-000000000000	1233	mbqgbmkmpyct	43d2ab0d-e902-49d7-9e81-a3696d296ad2	t	2026-12-31 11:19:14.080121+00	2026-12-31 12:58:07.164926+00	2zkwdjzvk5mz	4184f417-c236-4082-84eb-35869baad9b7
 00000000-0000-0000-0000-000000000000	1235	yq5iditbztpv	43d2ab0d-e902-49d7-9e81-a3696d296ad2	t	2026-12-31 11:30:18.611971+00	2026-12-31 12:59:02.257625+00	oduujm3hi3pi	65bc878a-a792-4338-91ad-81a7bcacbd72
-00000000-0000-0000-0000-000000000000	1238	b2n4acbbuqxm	43d2ab0d-e902-49d7-9e81-a3696d296ad2	f	2026-12-31 12:59:02.259613+00	2026-12-31 12:59:02.259613+00	yq5iditbztpv	65bc878a-a792-4338-91ad-81a7bcacbd72
 00000000-0000-0000-0000-000000000000	1229	3llko5emxnin	43d2ab0d-e902-49d7-9e81-a3696d296ad2	t	2026-12-30 15:39:15.929268+00	2026-12-31 13:25:06.112964+00	qsmiyjmpwa7f	76b2002d-6c33-41c2-863a-142c39228fca
-00000000-0000-0000-0000-000000000000	1239	2njd2dhzdac2	43d2ab0d-e902-49d7-9e81-a3696d296ad2	f	2026-12-31 13:25:06.129867+00	2026-12-31 13:25:06.129867+00	3llko5emxnin	76b2002d-6c33-41c2-863a-142c39228fca
 00000000-0000-0000-0000-000000000000	1236	6fyba3zbpn4s	69dc8fb7-cf4b-4ce8-9dac-fe767f6968ed	t	2026-12-31 11:51:49.565927+00	2026-12-31 13:43:33.185533+00	jdiy34ccfgki	c0d0a073-5f8e-45d2-b701-61fb6aee22fd
 00000000-0000-0000-0000-000000000000	1240	mzzevvzzq5ua	69dc8fb7-cf4b-4ce8-9dac-fe767f6968ed	f	2026-12-31 13:43:33.194637+00	2026-12-31 13:43:33.194637+00	6fyba3zbpn4s	c0d0a073-5f8e-45d2-b701-61fb6aee22fd
 00000000-0000-0000-0000-000000000000	1237	okjdn72cfswm	43d2ab0d-e902-49d7-9e81-a3696d296ad2	t	2026-12-31 12:58:07.191011+00	2026-12-31 15:23:18.442629+00	mbqgbmkmpyct	4184f417-c236-4082-84eb-35869baad9b7
-00000000-0000-0000-0000-000000000000	1241	amz6xpgxs7wl	43d2ab0d-e902-49d7-9e81-a3696d296ad2	f	2026-12-31 15:23:18.469623+00	2026-12-31 15:23:18.469623+00	okjdn72cfswm	4184f417-c236-4082-84eb-35869baad9b7
+00000000-0000-0000-0000-000000000000	1241	amz6xpgxs7wl	43d2ab0d-e902-49d7-9e81-a3696d296ad2	t	2026-12-31 15:23:18.469623+00	2027-01-01 06:38:32.733399+00	okjdn72cfswm	4184f417-c236-4082-84eb-35869baad9b7
+00000000-0000-0000-0000-000000000000	1242	zla6arc4blrc	43d2ab0d-e902-49d7-9e81-a3696d296ad2	f	2027-01-01 06:38:32.752488+00	2027-01-01 06:38:32.752488+00	amz6xpgxs7wl	4184f417-c236-4082-84eb-35869baad9b7
+00000000-0000-0000-0000-000000000000	1239	2njd2dhzdac2	43d2ab0d-e902-49d7-9e81-a3696d296ad2	t	2026-12-31 13:25:06.129867+00	2027-01-01 11:38:26.546714+00	3llko5emxnin	76b2002d-6c33-41c2-863a-142c39228fca
+00000000-0000-0000-0000-000000000000	1243	srpdynmjmlzb	43d2ab0d-e902-49d7-9e81-a3696d296ad2	f	2027-01-01 11:38:26.560717+00	2027-01-01 11:38:26.560717+00	2njd2dhzdac2	76b2002d-6c33-41c2-863a-142c39228fca
+00000000-0000-0000-0000-000000000000	1238	b2n4acbbuqxm	43d2ab0d-e902-49d7-9e81-a3696d296ad2	t	2026-12-31 12:59:02.259613+00	2027-01-01 19:44:06.445676+00	yq5iditbztpv	65bc878a-a792-4338-91ad-81a7bcacbd72
+00000000-0000-0000-0000-000000000000	1244	6qwbyyfyrkv4	43d2ab0d-e902-49d7-9e81-a3696d296ad2	f	2027-01-01 19:44:06.461369+00	2027-01-01 19:44:06.461369+00	b2n4acbbuqxm	65bc878a-a792-4338-91ad-81a7bcacbd72
 \.
 
 
@@ -787,11 +790,9 @@ a2cc076e-a1b8-4acd-a60c-8890dc237920	c4a9644d-37b9-42f9-9466-a36f0b4af57c	2026-0
 89404855-0803-4dc7-826c-09b579186d6f	3aec8da8-00ec-454d-bfb1-d63fb936e5f9	2026-09-28	lich	f	\N	18:00:00	22:00:00
 46d200b2-ab37-4f4b-9bb5-6bc21eaed15c	4df112a4-8db9-4c78-a747-5ab93c497a19	2026-09-28	lich	f	\N	14:00:00	16:00:00
 1fc912a6-846b-4249-97cc-f505e648260c	4e49d265-ef05-4457-8c75-ff435e266182	2026-09-30	lich	f	\N	18:00:00	20:00:00
+142f82fa-0e3d-4449-bd88-7428236cbce5	4df112a4-8db9-4c78-a747-5ab93c497a19	2027-01-01	lich	t	\N	15:00:00	17:00:00
 1bf8fdb6-65b5-48d4-850a-a905ddd557b2	4df112a4-8db9-4c78-a747-5ab93c497a19	2026-12-29	phu	f	\N	14:45:00	16:45:00
 02e242b2-b460-493d-8aca-bc241e281732	bafc8fee-b143-40b2-a06b-ae9a461c8e5a	2026-12-29	phu	f	\N	18:00:00	20:00:00
-007fbd86-bd12-457a-823e-e1df27818874	76d237de-b44c-46bf-ba95-e3233ccf528c	2027-01-01	lich	f	\N	20:30:00	21:30:00
-142f82fa-0e3d-4449-bd88-7428236cbce5	4df112a4-8db9-4c78-a747-5ab93c497a19	2027-01-01	lich	f	\N	15:00:00	17:00:00
-03f54fc7-22bd-45a2-a662-687dc3a9525c	04be4e4f-b69a-4443-b1a1-61ff6eee57cb	2027-01-01	lich	f	\N	18:00:00	20:00:00
 eeb88adc-3846-420f-99b7-5a709b61bd3e	bafc8fee-b143-40b2-a06b-ae9a461c8e5a	2027-01-02	lich	f	\N	09:00:00	11:30:00
 8569299a-61f1-4620-8f98-08c3a012005e	929bc9ea-dc44-4f17-8473-edf75de7d63b	2027-01-02	lich	f	\N	15:15:00	17:15:00
 2ebb728a-d438-4a80-a5a4-f11c6f5c5edb	0a6a5510-3d31-4b1c-96ca-09889eef3bc1	2027-01-02	lich	f	\N	18:00:00	20:00:00
@@ -832,6 +833,8 @@ ec13f6aa-d848-41e1-b4a6-e85d9cb438a5	9267894b-0000-4fa0-9931-9b300d5f1238	2027-0
 f5803d1e-ab81-4a0c-96ee-638a6dce63a6	ff5bdfec-e718-4912-bf1b-877186b3f8e8	2027-01-17	lich	f	\N	15:15:00	17:15:00
 2f95d188-7591-4b51-b2d5-6f31a21be6ee	3aec8da8-00ec-454d-bfb1-d63fb936e5f9	2027-01-18	lich	f	\N	18:00:00	22:00:00
 2a635ab9-1c6c-4e0a-9e6d-b9c24a34a2c9	4df112a4-8db9-4c78-a747-5ab93c497a19	2027-01-18	lich	f	\N	14:00:00	16:00:00
+03f54fc7-22bd-45a2-a662-687dc3a9525c	04be4e4f-b69a-4443-b1a1-61ff6eee57cb	2027-01-01	lich	t	\N	18:00:00	20:00:00
+007fbd86-bd12-457a-823e-e1df27818874	76d237de-b44c-46bf-ba95-e3233ccf528c	2027-01-01	lich	t	\N	20:30:00	21:30:00
 b6ccd045-c935-411c-9f01-8996c498a995	4e49d265-ef05-4457-8c75-ff435e266182	2027-01-20	lich	f	\N	18:00:00	20:00:00
 08bfdd64-3075-47ff-9764-c9c2189f9f1c	bafc8fee-b143-40b2-a06b-ae9a461c8e5a	2027-01-21	lich	f	\N	18:30:00	20:30:00
 75880d12-1cbb-4b91-a535-266f97bdece9	1d80e3bc-dfb1-4398-b242-bf46211e8e80	2027-01-21	lich	f	\N	18:00:00	20:00:00
@@ -2989,6 +2992,7 @@ COPY "public"."nhat_ky" ("id", "luc", "nguoi", "ten_nguoi", "bang", "hanh_dong",
 1676	2026-12-02 08:23:50.843951+00	43d2ab0d-e902-49d7-9e81-a3696d296ad2	Quản trị	goi_hoc	them	Hoàng Diệu Linh	{"id": "839ffe06-ec03-4c50-81bb-7382fe48a94d", "don_gia": 200000, "lop_gia": [{"lop_id": "c4a9644d-37b9-42f9-9466-a36f0b4af57c", "don_gia": 200000, "ngay_vao": "2026-11-01"}, {"lop_id": "0a6a5510-3d31-4b1c-96ca-09889eef3bc1", "don_gia": 200000, "ngay_vao": "2026-11-01"}, {"lop_id": "4e49d265-ef05-4457-8c75-ff435e266182", "don_gia": 200000, "ngay_vao": "2026-11-01"}], "tao_luc": "2026-12-02T08:23:50.843951+00:00", "so_thang": 3, "dieu_chinh": -150000, "tien_thang": null, "hoc_sinh_id": "33a3cfe1-6ebb-46fb-b851-4282d579a315", "tien_du_tru": 0, "buoi_du_kien": {"2026-12": 13, "2027-01": 14, "2027-02": 12}, "thang_bat_dau": "2026-12-01", "ly_do_dieu_chinh": "Lớp nghỉ "}
 1677	2026-12-02 08:34:39.175134+00	43d2ab0d-e902-49d7-9e81-a3696d296ad2	Quản trị	goi_hoc	them	Hoàng Mai Phương	{"id": "c22020b7-9dda-40d4-9060-48de57989ff3", "don_gia": 150000, "lop_gia": [{"lop_id": "ff5bdfec-e718-4912-bf1b-877186b3f8e8", "don_gia": 150000, "ngay_vao": "2026-11-01"}, {"lop_id": "1d80e3bc-dfb1-4398-b242-bf46211e8e80", "don_gia": 150000, "ngay_vao": "2026-11-01"}], "tao_luc": "2026-12-02T08:34:39.175134+00:00", "so_thang": 2, "dieu_chinh": 0, "tien_thang": null, "hoc_sinh_id": "47de7f3c-c311-44a9-b8e9-d535f63909c5", "tien_du_tru": 0, "buoi_du_kien": {"2026-12": 9, "2027-01": 9}, "thang_bat_dau": "2026-12-01", "ly_do_dieu_chinh": null}
 3204	2026-12-17 06:49:24.225872+00	43d2ab0d-e902-49d7-9e81-a3696d296ad2	Quản trị	tai_khoan	dang_nhap	Quản trị	\N
+3385	2027-01-01 11:38:33.519354+00	43d2ab0d-e902-49d7-9e81-a3696d296ad2	Quản trị	buoi_hoc	sua	1-1 Trung Dũng  · 01/01/2027	{"lop_nghi": [false, true]}
 1678	2026-12-02 08:35:58.899074+00	43d2ab0d-e902-49d7-9e81-a3696d296ad2	Quản trị	goi_hoc	them	Hoàng Trung Đức	{"id": "852e8941-fa89-4f9e-9292-5a1f476e63a1", "don_gia": 150000, "lop_gia": [{"lop_id": "1d80e3bc-dfb1-4398-b242-bf46211e8e80", "don_gia": 150000, "ngay_vao": "2026-11-01"}], "tao_luc": "2026-12-02T08:35:58.899074+00:00", "so_thang": 2, "dieu_chinh": 0, "tien_thang": null, "hoc_sinh_id": "a5df955d-2040-41d3-a691-2a9526050dba", "tien_du_tru": 0, "buoi_du_kien": {"2026-12": 5, "2027-01": 4}, "thang_bat_dau": "2026-12-01", "ly_do_dieu_chinh": null}
 1679	2026-12-02 08:38:13.747606+00	43d2ab0d-e902-49d7-9e81-a3696d296ad2	Quản trị	goi_hoc	them	Khuất Hoàng An	{"id": "dbb21532-80f6-426a-8234-d773a2ffd5e4", "don_gia": 150000, "lop_gia": [{"lop_id": "04be4e4f-b69a-4443-b1a1-61ff6eee57cb", "don_gia": 150000, "ngay_vao": "2026-11-01"}, {"lop_id": "3aec8da8-00ec-454d-bfb1-d63fb936e5f9", "don_gia": 150000, "ngay_vao": "2026-11-01"}], "tao_luc": "2026-12-02T08:38:13.747606+00:00", "so_thang": 2, "dieu_chinh": 0, "tien_thang": null, "hoc_sinh_id": "1555600c-8358-42eb-b9f3-611dbeab3641", "tien_du_tru": 0, "buoi_du_kien": {"2026-12": 8, "2027-01": 9}, "thang_bat_dau": "2026-12-01", "ly_do_dieu_chinh": null}
 1680	2026-12-02 08:42:06.504155+00	43d2ab0d-e902-49d7-9e81-a3696d296ad2	Quản trị	goi_hoc	them	Lê Thị Anh Thư	{"id": "f1e7df6d-7590-4d3a-b8c6-9d167223f29f", "don_gia": 200000, "lop_gia": [{"lop_id": "0a6a5510-3d31-4b1c-96ca-09889eef3bc1", "don_gia": 200000, "ngay_vao": "2026-11-01"}, {"lop_id": "929bc9ea-dc44-4f17-8473-edf75de7d63b", "don_gia": 200000, "ngay_vao": "2026-11-01"}, {"lop_id": "c4a9644d-37b9-42f9-9466-a36f0b4af57c", "don_gia": 200000, "ngay_vao": "2026-11-01"}], "tao_luc": "2026-12-02T08:42:06.504155+00:00", "so_thang": 3, "dieu_chinh": 0, "tien_thang": null, "hoc_sinh_id": "8605edcb-76d1-4391-9739-fcbf0bc389a1", "tien_du_tru": 0, "buoi_du_kien": {"2026-12": 12, "2027-01": 15, "2027-02": 12}, "thang_bat_dau": "2026-12-01", "ly_do_dieu_chinh": null}
@@ -3067,6 +3071,7 @@ COPY "public"."nhat_ky" ("id", "luc", "nguoi", "ten_nguoi", "bang", "hanh_dong",
 2794	2026-12-12 15:16:56.495805+00	43d2ab0d-e902-49d7-9e81-a3696d296ad2	Quản trị	buoi_hoc	xoa	1-1 Ngọc Minh  · 18/09/2026	{"id": "2c2d3b95-921e-485a-9fca-8dab108f4687", "loai": "lich", "ngay": "2026-09-18", "lop_id": "633443ce-1a36-49f5-80c2-24a8eaf5e22e", "bat_dau": "13:00:00", "ghi_chu": null, "ket_thuc": "15:00:00", "lop_nghi": false}
 2795	2026-12-12 15:16:56.495805+00	43d2ab0d-e902-49d7-9e81-a3696d296ad2	Quản trị	buoi_hoc	xoa	1-1 Ngọc Minh  · 25/09/2026	{"id": "8c93eec2-ad2d-4922-a5ec-566eb5a74d60", "loai": "lich", "ngay": "2026-09-25", "lop_id": "633443ce-1a36-49f5-80c2-24a8eaf5e22e", "bat_dau": "13:00:00", "ghi_chu": null, "ket_thuc": "15:00:00", "lop_nghi": false}
 2796	2026-12-12 15:16:56.495805+00	43d2ab0d-e902-49d7-9e81-a3696d296ad2	Quản trị	lop	xoa	1-1 Ngọc Minh 	{"id": "633443ce-1a36-49f5-80c2-24a8eaf5e22e", "gio": null, "ten": "1-1 Ngọc Minh ", "lich": [5], "don_gia": 1000000, "gio_thu": {"5": {"bd": "13:00", "kt": "15:00"}}, "tao_luc": "2026-11-19T12:50:22.155933+00:00", "hoat_dong": true}
+3386	2027-01-01 11:38:41.376232+00	43d2ab0d-e902-49d7-9e81-a3696d296ad2	Quản trị	buoi_hoc	sua	Ca 1 tối t6 · 01/01/2027	{"lop_nghi": [false, true]}
 2272	2026-12-02 09:25:47.106057+00	43d2ab0d-e902-49d7-9e81-a3696d296ad2	Quản trị	goi_hoc	them	Ngô Thảo Chi	{"id": "23203057-1aa3-49fd-a033-645c03de0cbd", "don_gia": 200000, "lop_gia": [{"lop_id": "0a6a5510-3d31-4b1c-96ca-09889eef3bc1", "don_gia": 200000, "ngay_vao": "2026-11-23"}, {"lop_id": "c4a9644d-37b9-42f9-9466-a36f0b4af57c", "don_gia": 200000, "ngay_vao": "2026-11-01"}, {"lop_id": "929bc9ea-dc44-4f17-8473-edf75de7d63b", "don_gia": 200000, "ngay_vao": "2026-11-01"}], "tao_luc": "2026-12-02T09:25:47.106057+00:00", "so_thang": 3, "dieu_chinh": 0, "tien_thang": null, "hoc_sinh_id": "58ccd9fc-cb17-4e09-afc1-0989f0636f6f", "tien_du_tru": 0, "buoi_du_kien": {"2026-12": 12, "2027-01": 15, "2027-02": 12}, "thang_bat_dau": "2026-12-01", "ly_do_dieu_chinh": null}
 2287	2026-12-02 09:53:46.23646+00	\N	\N	goi_hoc	sua	Lê Tiến Anh	{"tra_sau": [false, true]}
 2288	2026-12-02 09:53:46.23646+00	\N	\N	goi_hoc	sua	Nguyễn Hải Sơn	{"tra_sau": [false, true]}
@@ -3091,6 +3096,7 @@ COPY "public"."nhat_ky" ("id", "luc", "nguoi", "ten_nguoi", "bang", "hanh_dong",
 3265	2026-12-25 15:19:00.169476+00	43d2ab0d-e902-49d7-9e81-a3696d296ad2	Quản trị	ghi_danh	xoa	te · Ca 1 tối t6	{"id": "2e7f37ea-e05e-4ffa-8bb8-3b67ba6296a6", "lop_id": "04be4e4f-b69a-4443-b1a1-61ff6eee57cb", "tao_luc": "2026-12-25T15:18:53.498116+00:00", "ngay_vao": "2026-12-25", "trang_thai": "dang_hoc", "hoc_sinh_id": "d652b10a-6a67-4e04-8b6f-57f9db880dfb", "don_gia_rieng": null}
 3279	2026-12-26 06:18:35.307668+00	43d2ab0d-e902-49d7-9e81-a3696d296ad2	Quản trị	phieu_thu	them	Đỗ Thùy Linh	{"id": "4e20195d-f4bf-4ca2-957f-7caa6a432a50", "goi_id": "8f7e8bfc-9fb0-47a7-b087-92f18a73a39e", "ghi_chu": null, "so_tien": 3900000, "tao_luc": "2026-12-26T06:18:35.307668+00:00", "ngay_thu": "2026-12-03", "hinh_thuc": "chuyen_khoan", "nguoi_thu": "43d2ab0d-e902-49d7-9e81-a3696d296ad2"}
 3292	2026-12-26 06:29:00.640644+00	43d2ab0d-e902-49d7-9e81-a3696d296ad2	Quản trị	phieu_thu	them	Phạm Bảo Anh	{"id": "99944660-050b-45eb-aecd-dd8ca0d26f68", "goi_id": "384bdec4-0717-4de7-9d0b-5aff0676b5fc", "ghi_chu": null, "so_tien": 1350000, "tao_luc": "2026-12-26T06:29:00.640644+00:00", "ngay_thu": "2026-12-07", "hinh_thuc": "chuyen_khoan", "nguoi_thu": "43d2ab0d-e902-49d7-9e81-a3696d296ad2"}
+3387	2027-01-01 11:38:47.565593+00	43d2ab0d-e902-49d7-9e81-a3696d296ad2	Quản trị	buoi_hoc	sua	1-1 Minh Trang · 01/01/2027	{"lop_nghi": [false, true]}
 2273	2026-12-02 09:27:39.866065+00	43d2ab0d-e902-49d7-9e81-a3696d296ad2	Quản trị	ghi_danh	sua	Phạm Nhật Linh (Sam) · Cấp 1 Ca 18-20 t5	{"trang_thai": ["dang_hoc", "ngung"]}
 2275	2026-12-02 09:28:01.552929+00	43d2ab0d-e902-49d7-9e81-a3696d296ad2	Quản trị	hoc_sinh	sua	Phạm Nhật Linh (Sam)	{"trang_thai": ["dang_hoc", "ngung"]}
 2684	2026-12-03 14:24:28.38355+00	43d2ab0d-e902-49d7-9e81-a3696d296ad2	Quản trị	tai_khoan	dang_nhap	Quản trị	\N
@@ -3839,7 +3845,7 @@ COPY "storage"."vector_indexes" ("id", "name", "bucket_id", "data_type", "dimens
 -- Name: refresh_tokens_id_seq; Type: SEQUENCE SET; Schema: auth; Owner: supabase_auth_admin
 --
 
-SELECT pg_catalog.setval('"auth"."refresh_tokens_id_seq"', 1241, true);
+SELECT pg_catalog.setval('"auth"."refresh_tokens_id_seq"', 1244, true);
 
 
 --
@@ -3860,13 +3866,13 @@ SELECT pg_catalog.setval('"public"."nhat_ky_chot_so_id_seq"', 194, true);
 -- Name: nhat_ky_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
 --
 
-SELECT pg_catalog.setval('"public"."nhat_ky_id_seq"', 3384, true);
+SELECT pg_catalog.setval('"public"."nhat_ky_id_seq"', 3387, true);
 
 
 --
 -- PostgreSQL database dump complete
 --
 
--- \unrestrict 5rWsnHpXYH4IiZF5p13VovGhfm2sxsANXS95pY8G4tvRVv6eI4ZgX0NfdDlird1
+-- \unrestrict h08CSKv84aKOOvo5iuOe48YfR0BpRZszNRYqmhhQMd4nvWAY3UDxkrcefaRZiGd
 
 RESET ALL;
